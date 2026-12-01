@@ -35,37 +35,38 @@
       "checked": "2026-11-15"
     },
     "https://www.fanfinity.gg/magic-the-gathering/": {
-      "hash": "f2a9f2aef42260d5",
-      "checked": "2026-11-27"
+      "hash": "422314cb00960727",
+      "checked": "2026-12-01"
     },
     "https://f2ftour.com/destination-events/": {
-      "hash": "97e89968fd3a2ddb",
-      "checked": "2026-11-29"
+      "hash": "f830d6aa5c7d5832",
+      "checked": "2026-12-01"
     },
     "https://camagicseries.com/": {
-      "hash": "97e89968fd3a2ddb",
-      "checked": "2026-11-29"
+      "hash": "76407f26e3aef729",
+      "checked": "2026-12-01"
     }
   },
   "melee": {
-    "2027-rc-bangkok": "2026-11-27",
-    "2027-rc-shanghai": "2026-11-27",
-    "2027-spotlight-lille": "2026-11-27",
+    "2027-rc-bangkok": "2026-12-01",
+    "2027-rc-shanghai": "2026-12-01",
+    "2027-spotlight-lille": "2026-12-01",
     "2027-spotlight-minneapolis": "2026-11-15",
-    "2027-rc-mexico-city": "2026-11-27",
-    "2027-rc-sao-paulo": "2026-11-27",
+    "2027-rc-mexico-city": "2026-12-01",
+    "2027-rc-sao-paulo": "2026-12-01",
     "2027-rc-st-louis": "2026-11-15",
-    "2027-rc-melbourne": "2026-11-27",
+    "2027-rc-melbourne": "2026-12-01",
     "2027-rc-san-diego": "2026-11-22",
-    "2027-rc-vancouver": "2026-11-28",
-    "2027-rc-aichi": "2026-11-28",
+    "2027-rc-vancouver": "2026-12-01",
+    "2027-rc-aichi": "2026-12-01",
     "2027-rc-bilbao": "2026-11-28",
     "2027-rc-taipei": "2026-11-28",
     "2027-pt-nauctis": "2026-11-28"
   },
   "meleeRejected": {
     "2027-rc-bangkok": [
-      "https://melee.gg/Tournament/View/482105"
+      "https://melee.gg/Tournament/View/482105",
+      "https://melee.gg/Tournament/View/12857"
     ],
     "2027-rc-shanghai": [
       "https://melee.gg/Tournament/View/420325",
@@ -83,7 +84,8 @@
       "https://melee.gg/Tournament/view/424851"
     ],
     "2027-rc-melbourne": [
-      "https://melee.gg/Tournament/View/241092"
+      "https://melee.gg/Tournament/View/241092",
+      "https://melee.gg/Tournament/View/44116"
     ],
     "2027-rc-vancouver": [
       "https://melee.gg/Tournament/View/393283"
