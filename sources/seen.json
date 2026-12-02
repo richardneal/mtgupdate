@@ -31,20 +31,20 @@
   },
   "pages": {
     "https://scgcon.starcitygames.com/": {
-      "hash": "c72f34a04115096b",
-      "checked": "2026-11-15"
+      "hash": "22ca3b752c6a0a11",
+      "checked": "2026-12-02"
     },
     "https://www.fanfinity.gg/magic-the-gathering/": {
-      "hash": "422314cb00960727",
-      "checked": "2026-12-01"
+      "hash": "f2a9f2aef42260d5",
+      "checked": "2026-12-02"
     },
     "https://f2ftour.com/destination-events/": {
-      "hash": "f830d6aa5c7d5832",
-      "checked": "2026-12-01"
+      "hash": "97e89968fd3a2ddb",
+      "checked": "2026-12-02"
     },
     "https://camagicseries.com/": {
-      "hash": "76407f26e3aef729",
-      "checked": "2026-12-01"
+      "hash": "97e89968fd3a2ddb",
+      "checked": "2026-12-02"
     }
   },
   "melee": {
@@ -59,9 +59,9 @@
     "2027-rc-san-diego": "2026-11-22",
     "2027-rc-vancouver": "2026-12-01",
     "2027-rc-aichi": "2026-12-01",
-    "2027-rc-bilbao": "2026-11-28",
-    "2027-rc-taipei": "2026-11-28",
-    "2027-pt-nauctis": "2026-11-28"
+    "2027-rc-bilbao": "2026-12-02",
+    "2027-rc-taipei": "2026-12-02",
+    "2027-pt-nauctis": "2026-12-02"
   },
   "meleeRejected": {
     "2027-rc-bangkok": [
@@ -100,7 +100,8 @@
       "https://melee.gg/Tournament/View/447099"
     ],
     "2027-rc-bilbao": [
-      "https://melee.gg/Tournament/View/370856"
+      "https://melee.gg/Tournament/View/370856",
+      "https://melee.gg/Tournament/View/370858"
     ],
     "2027-pt-nauctis": [
       "https://melee.gg/Tournament/View/434455"
