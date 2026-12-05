@@ -635,11 +635,13 @@
       "country": "JP",
       "lat": 35.68,
       "lng": 139.69,
-      "venue": "MagicCon: Tokyo",
-      "notes": "Draft and Standard. Official name not yet announced.",
+      "venue": "MagicCon: Tokyo, Makuhari Messe",
+      "notes": "Marvel Darkhold Destiny Booster Draft and Standard. Official name not yet announced.",
       "links": {
-        "info": "magiccon2027"
-      }
+        "info": "https://magic.wizards.com/en/news/announcements/magiccon-tokyo-where-titans-gather"
+      },
+      "set": "Marvel Darkhold Destiny",
+      "feeds": "2027-worlds-33"
     },
     {
       "id": "2027-rc-richmond",
