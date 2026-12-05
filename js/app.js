@@ -357,15 +357,15 @@ function toggleRow(li, open) {
   button.setAttribute('aria-expanded', String(show));
 }
 
-// The season strip goes with Regional Championships: only in the compact view, and only while
-// they are among the events shown.
+// The season strip goes with Regional Championships: only while they are among the events shown.
 function rcqApplies() {
-  return view === 'compact' && !!data.rcqSeasons?.length && (!filters.types.length || filters.types.includes('rc'));
+  return !!data.rcqSeasons?.length && (!filters.types.length || filters.types.includes('rc'));
 }
 
-// The label the strip puts beside a weekend, from its mark (rcqMarks), or null. A month's first
-// weekend has its label under the month name, in the month column's own flow, so the month grows
-// to hold it; a later weekend's sits beside it. On narrow screens, both sit in line above it.
+// The label the strip puts beside an entry (a weekend, or in the list an event), from its mark
+// (rcqMarks), or null. A month's first entry has its label under the month name, in the month
+// column's own flow, so the month grows to hold it; a later entry's sits beside it. On narrow
+// screens, both sit in line above it.
 // (No label where a season ends: the label in that month already gives its last day.)
 function rcqNote(mark, firstInMonth) {
   const { season } = mark;
@@ -380,6 +380,31 @@ function rcqNote(mark, firstInMonth) {
     : season && firstInMonth ? label([`to ${dayLabel(season.end)}`])
     : mark.until ? el('p', { class: 'rcq-note rcq-gap' }, `No RCQ season until ${dayLabel(mark.until)}`)
     : null;
+}
+
+// What the strip adds to one entry of a month (a weekend in the compact view, an event in the
+// list): its classes, and its label, which for a month's first entry goes in the month column.
+function rcqEntry(mark, i) {
+  if (!mark) return { cls: [], note: null };
+  const note = rcqNote(mark, i === 0);
+  return {
+    note,
+    cls: ['rcq-unit',
+      mark.season && 'rcq',
+      mark.season && mark.first && 'rcq-first',
+      mark.season && mark.last && 'rcq-last',
+      mark.fromAbove && i === 0 && 'rcq-bridge',
+      note && i > 0 && 'rcq-note-beside'].filter(Boolean),
+  };
+}
+
+// The month section around a month's entries, with the strip's column when it's on.
+function monthSection(k, strip, railNote, body) {
+  const [month, year] = monthLabel(k).split(' ');
+  return el('section', { class: `month${view === 'compact' ? ' compact' : ''}${strip ? ' with-rcq' : ''}`, 'aria-label': monthLabel(k) },
+    el('h2', {}, el('span', { class: 'm' }, month), el('span', { class: 'y' }, year)),
+    railNote ? el('div', { class: 'rcq-rail' }, railNote) : null,
+    body);
 }
 
 // Months, then the weekends in them (nearly every event runs over one), then the events.
@@ -400,32 +425,16 @@ function renderCompact(shown) {
   const marks = strip ? rcqMarks(data.rcqSeasons, [...weekends.values()]) : [];
   let n = 0;
   return [...months].map(([k, ws]) => {
-    const [month, year] = monthLabel(k).split(' ');
     let railNote = null;
     const sections = ws.map((w, i) => {
-      const mark = marks[n++];
-      if (!mark) {
-        return el('section', { class: 'weekend', 'aria-label': `${dayLabel(w.start)} to ${dayLabel(w.end)}` },
-          el('h3', { class: 'wk' }, `${dayLabel(w.start)} – ${dayLabel(w.end)}`),
-          el('ol', {}, w.events.map(renderCompactRow)));
-      }
-      const note = rcqNote(mark, i === 0);
+      const { cls, note } = rcqEntry(marks[n++], i);
       if (i === 0) railNote = note;
-      const cls = ['weekend',
-        mark.season && 'rcq',
-        mark.season && mark.first && 'rcq-first',
-        mark.season && mark.last && 'rcq-last',
-        mark.fromAbove && i === 0 && 'rcq-bridge',
-        note && i > 0 && 'rcq-note-beside'].filter(Boolean).join(' ');
-      return el('section', { class: cls, 'aria-label': `${dayLabel(w.start)} to ${dayLabel(w.end)}` },
+      return el('section', { class: ['weekend', ...cls].join(' '), 'aria-label': `${dayLabel(w.start)} to ${dayLabel(w.end)}` },
         i > 0 ? note : null,
         el('h3', { class: 'wk' }, `${dayLabel(w.start)} – ${dayLabel(w.end)}`),
         el('ol', {}, w.events.map(renderCompactRow)));
     });
-    return el('section', { class: `month compact${strip ? ' with-rcq' : ''}`, 'aria-label': monthLabel(k) },
-      el('h2', {}, el('span', { class: 'm' }, month), el('span', { class: 'y' }, year)),
-      railNote ? el('div', { class: 'rcq-rail' }, railNote) : null,
-      el('div', { class: 'weekends' }, sections));
+    return monthSection(k, strip, railNote, el('div', { class: 'weekends' }, sections));
   });
 }
 
@@ -459,11 +468,20 @@ function render() {
     if (!months.has(k)) months.set(k, []);
     months.get(k).push(e);
   }
+  const strip = showRcq && rcqApplies();
+  const marks = strip ? rcqMarks(data.rcqSeasons, shown) : [];
+  let n = 0;
   list.replaceChildren(...[...months].map(([k, events]) => {
-    const [month, year] = monthLabel(k).split(' ');
-    return el('section', { class: 'month', 'aria-label': monthLabel(k) },
-      el('h2', {}, el('span', { class: 'm' }, month), el('span', { class: 'y' }, year)),
-      el('ol', {}, events.map(renderEvent)));
+    let railNote = null;
+    const items = events.map((e, i) => {
+      const { cls, note } = rcqEntry(marks[n++], i);
+      if (i === 0) railNote = note;
+      const item = renderEvent(e);
+      item.classList.add(...cls);
+      if (i > 0 && note) item.prepend(note);
+      return item;
+    });
+    return monthSection(k, strip, railNote, el('ol', {}, items));
   }));
   showLiveStreams();
 }

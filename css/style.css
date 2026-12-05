@@ -383,23 +383,28 @@ svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width:
 .month.with-rcq { grid-template-rows: auto 1fr; }
 .month.with-rcq h2 { z-index: 2; margin-right: 30px; padding-bottom: 8px; background: var(--paper); }
 .month.with-rcq > .rcq-rail { grid-column: 1; grid-row: 2; padding: 4px 30px 16px 0; }
-.month.with-rcq > .weekends { grid-column: 2; grid-row: 1 / span 2; display: flex; flex-direction: column; }
-/* A month taller than its weekends (a long label, few events): its last weekend takes the rest,
-   so a season that carries on into the next month keeps its bar to the month's end. */
-.with-rcq .weekends > .weekend:last-child:not(.rcq-last) { flex-grow: 1; }
-.with-rcq .weekend { position: relative; }
-.weekend.rcq::before {
+.month.with-rcq > :is(.weekends, ol) { grid-column: 2; grid-row: 1 / span 2; display: flex; flex-direction: column; }
+/* Each entry beside the strip (a weekend in the compact view, an event in the list) carries its
+   piece of the bar. A month taller than its entries (a long label, few events): its last entry
+   takes the rest, so a season that carries on into the next month keeps its bar to the month's end. */
+.with-rcq > :is(.weekends, ol) > .rcq-unit:last-child:not(.rcq-last) { flex-grow: 1; }
+.with-rcq .rcq-unit { position: relative; }
+.rcq-unit.rcq::before {
   content: ""; position: absolute; left: -20px; top: -1px; bottom: 0; width: 4px; background: var(--rc);
 }
 /* (-1px: across the rule between weekends, so the bar runs unbroken.) */
-.weekend.rcq-first::before { top: 14px; border-top-left-radius: 2px; border-top-right-radius: 2px; }
-.weekend.rcq-first::after {
+.rcq-unit.rcq-first::before { top: 14px; border-top-left-radius: 2px; border-top-right-radius: 2px; }
+.rcq-unit.rcq-first::after {
   content: ""; position: absolute; left: -24px; top: 10px; width: 12px; height: 12px; border-radius: 50%; background: var(--rc);
 }
 /* Carry on from the month before, across the gap above the month's rule. */
-.weekend.rcq-bridge::before { top: -30px; }
-.weekend.rcq-last::before { bottom: 14px; border-bottom-left-radius: 2px; border-bottom-right-radius: 2px; }
+.rcq-unit.rcq-bridge::before { top: -30px; }
+.rcq-unit.rcq-last::before { bottom: 14px; border-bottom-left-radius: 2px; border-bottom-right-radius: 2px; }
 .rcq-note { margin: 0; color: var(--muted); font-size: 13px; line-height: 1.3; }
+/* A live event in the list reaches out past the column by --live-bleed: the strip stays put. */
+.event.is-live.rcq::before { left: calc(var(--live-bleed) - 20px); }
+.event.is-live.rcq-first::after { left: calc(var(--live-bleed) - 24px); }
+.event.is-live.rcq-note-beside > .rcq-note { left: calc(var(--live-bleed) - var(--rail)); }
 /* A season that starts, or a gap that opens, after a month's first weekend: its label sits
    beside that weekend, which is kept tall enough to hold it. */
 .rcq-note-beside { min-height: 104px; }
@@ -438,10 +443,13 @@ svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width:
   .month.with-rcq h2 { margin-right: 0; padding-bottom: 2px; background: none; }
   .month.with-rcq > .rcq-rail { padding: 0; }
   .rcq-note-beside { min-height: 0; }
-  .weekend.rcq::before, .weekend.rcq-bridge::before { left: -11px; width: 3px; top: -1px; }
-  .weekend.rcq-first::before { top: 12px; }
-  .weekend.rcq-last::before { bottom: 8px; }
-  .weekend.rcq-first::after { display: none; }
+  .rcq-unit.rcq::before, .rcq-unit.rcq-bridge::before { left: -11px; width: 3px; top: -1px; }
+  .rcq-unit.rcq-first::before { top: 12px; }
+  .rcq-unit.rcq-last::before { bottom: 8px; }
+  .rcq-unit.rcq-first::after { display: none; }
+  .event.is-live.rcq::before { left: calc(var(--live-bleed) - 11px); }
+  /* In a list card, the label takes a row of its own above the event. */
+  .event > .rcq-note { grid-column: 1 / -1; padding-top: 0; }
   .rcq-note, .rcq-note-beside > .rcq-note { position: static; width: auto; padding: 10px 0 0; font-size: 14px; }
   .rcq-note > span, .rcq-note > a { display: inline; }
   .rcq-sep { display: inline !important; }

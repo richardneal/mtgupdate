@@ -36,7 +36,7 @@ All the data lives in [`data/events.json`](data/events.json). Each event looks l
 
 ### RCQ seasons
 
-The compact view marks the weekends each round of Regional Championship Qualifiers covers, in a strip beside the schedule (the "Show RCQ seasons" toggle turns it off). The rounds are the top-level `rcqSeasons` list in the same file, in date order:
+Both views mark the weekends (or, in the list, the events) each round of Regional Championship Qualifiers covers, in a strip beside the schedule (the "Show RCQ seasons" toggle turns it off). The rounds are the top-level `rcqSeasons` list in the same file, in date order:
 
 ```json
 { "start": "2026-12-11", "end": "2027-03-07", "formats": ["standard", "limited"], "info": "rcRound2" }

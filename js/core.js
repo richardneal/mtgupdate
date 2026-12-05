@@ -276,11 +276,11 @@ export function rcqSeasonName(season) {
   return season.formats.map((f) => FORMATS[f]).join(' or ');
 }
 
-// One mark per listed weekend ({ start, end }, in order): the season covering it, if any, and
-// where the strip's labels go. `first`: the first listed weekend of its season; `last`: the last
-// one, when the season ends before the next listed weekend; `fromAbove`: the weekend before is in
-// the same season, so the bar carries on; `until`: the first listed weekend between seasons,
-// with the next season still to come (its start date).
+// One mark per listed entry ({ start, end }, in order: the compact view's weekends, or the list
+// view's events): the season covering it, if any, and where the strip's labels go. `first`: the
+// first listed entry of its season; `last`: the last one, when the season ends before the next
+// listed entry; `fromAbove`: the entry before is in the same season, so the bar carries on;
+// `until`: the first listed entry between seasons, with the next season still to come (its start date).
 export function rcqMarks(seasons, weekends) {
   const covering = (w) => (seasons || []).find((s) => s.start <= w.end && s.end >= w.start) || null;
   const found = weekends.map(covering);
