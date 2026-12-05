@@ -355,6 +355,10 @@ svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width:
 .c-place .flag { margin-right: 4px; }
 .c-status { text-align: right; font-size: 13.5px; font-weight: 600; font-variant-numeric: tabular-nums; white-space: nowrap; }
 .crow.is-live .crow-main { background: color-mix(in srgb, var(--accent) var(--tint-mix), var(--paper)); }
+/* Open, a live row and its card are one block: the row takes the card's width and they share
+   its rounded corners, top and bottom. */
+.crow.is-live .crow-main[aria-expanded="true"] { margin: 0 -14px; padding: 6px 14px; border-radius: 10px 10px 0 0; }
+.crow-details .event.is-live { border-radius: 0 0 10px 10px; }
 .crow.is-live .c-status { color: var(--accent); }
 .crow.is-past .c-name, .crow.is-past .c-place { color: var(--muted); }
 .crow.is-past .c-status { color: var(--faint); font-weight: 400; }
@@ -410,6 +414,7 @@ svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width:
   .c-status { grid-column: 2; grid-row: 1; }
   .c-place { grid-column: 1 / -1; color: var(--muted); font-size: 13.5px; }
   .event.is-live { margin: 0 -10px; padding-left: 10px; padding-right: 10px; }
+  .crow.is-live .crow-main[aria-expanded="true"] { margin: 0 -10px; padding: 6px 10px; }
   .days { font-size: 30px; white-space: nowrap; }
   .when { grid-row: span 3; }
   .where { flex-direction: row; flex-wrap: wrap; gap: 0 6px; padding-top: 4px; }
