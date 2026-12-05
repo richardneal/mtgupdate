@@ -586,7 +586,7 @@
       "type": "rc",
       "name": "Regional Championship",
       "formats": [
-        "tbd"
+        "pioneer"
       ],
       "city": "Prague",
       "start": "2027-04-23",
@@ -597,7 +597,8 @@
       "organizer": "Fanfinity",
       "links": {
         "info": "https://www.fanfinity.gg/magic-the-gathering/"
-      }
+      },
+      "feeds": "2027-pt-las-vegas"
     },
     {
       "id": "2027-spotlight-seattle",
@@ -619,7 +620,7 @@
         "info": "comp2027"
       },
       "venue": "SCG CON Seattle, Seattle Convention Center Arch",
-      "feeds": "Pro Tour TBD"
+      "feeds": "2027-pt-las-vegas"
     },
     {
       "id": "2027-pt-tokyo",
@@ -861,7 +862,8 @@
       "venue": "SCG CON Atlanta, Georgia World Congress Center",
       "links": {
         "info": "https://articles.starcitygames.com/magic-the-gathering/full-scg-con-2027-schedule-announced/"
-      }
+      },
+      "feeds": "Pro Tour TBD"
     },
     {
       "id": "2027-rc-milwaukee",
@@ -880,7 +882,8 @@
       "venue": "SCG CON Milwaukee, Baird Center",
       "links": {
         "info": "https://articles.starcitygames.com/magic-the-gathering/full-scg-con-2027-schedule-announced/"
-      }
+      },
+      "feeds": "Pro Tour TBD"
     },
     {
       "id": "2027-spotlight-valencia",
@@ -942,7 +945,8 @@
       "links": {
         "event": "https://scgcon.starcitygames.com/event/scg-con-pittsburgh-2027/",
         "info": "scgcon2027"
-      }
+      },
+      "feeds": "Pro Tour TBD"
     },
     {
       "id": "2027-worlds-33",
@@ -982,7 +986,8 @@
       "links": {
         "event": "https://scgcon.starcitygames.com/event/scg-con-portland-2027/",
         "info": "scgcon2027"
-      }
+      },
+      "feeds": "Pro Tour TBD"
     }
   ]
 }
