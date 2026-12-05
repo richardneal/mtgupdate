@@ -60,9 +60,9 @@
     "2027-rc-san-diego": "2026-11-22",
     "2027-rc-vancouver": "2026-12-05",
     "2027-rc-aichi": "2026-12-05",
-    "2027-rc-bilbao": "2026-12-02",
-    "2027-rc-taipei": "2026-12-02",
-    "2027-pt-nauctis": "2026-12-02"
+    "2027-rc-bilbao": "2026-12-05",
+    "2027-rc-taipei": "2026-12-05",
+    "2027-pt-nauctis": "2026-12-05"
   },
   "meleeRejected": {
     "2027-rc-bangkok": [
@@ -109,5 +109,103 @@
     "2027-pt-nauctis": [
       "https://melee.gg/Tournament/View/434455"
     ]
+  },
+  "schedule": {
+    "28cbHEF4M6RTkXauq5AlaE": {
+      "fields": {
+        "title": "Magic Spotlight: Star Trek — Lille, France",
+        "type": "Magic Spotlight Series",
+        "dates": "January 9–10 2027",
+        "start": "2027-01-09T10:00-08:00",
+        "end": "2027-01-10T20:00-08:00",
+        "location": "Lille, France",
+        "link": "https://magic.gg/spotlight"
+      },
+      "checked": "2026-12-05"
+    },
+    "3DGE4vG4JfjYmYg8UAQNxc": {
+      "fields": {
+        "title": "Magic Spotlight: Star Trek — Minneapolis, US",
+        "type": "Magic Spotlight Series",
+        "dates": "January 9–10 2027",
+        "start": "2027-01-09T10:00-08:00",
+        "end": "2027-01-10T20:00-08:00",
+        "location": "Minneapolis, US",
+        "link": "https://magic.gg/spotlight"
+      },
+      "checked": "2026-12-05"
+    },
+    "1z1n17Xnq5XESuwNKeQybR": {
+      "fields": {
+        "title": "Pro Tour Nauctis",
+        "type": "Pro Tour",
+        "dates": "February 26–28 2027",
+        "start": "2027-02-26T09:00-08:00",
+        "end": "2027-02-28T20:00-08:00",
+        "location": "Detroit, USA",
+        "link": "https://magic.gg/events/pro-tour-nauctis"
+      },
+      "checked": "2026-12-05"
+    },
+    "5qOnEOK2JtU7VtG2JpR7Ft": {
+      "fields": {
+        "title": "Magic Spotlight: Nauctis — Zagreb, Croatia",
+        "type": "Magic Spotlight Series",
+        "dates": "March 13–14 2027",
+        "start": "2027-03-13T10:00-08:00",
+        "end": "2027-03-14T20:00-08:00",
+        "location": "Zagreb, Croatia",
+        "link": "https://magic.gg/spotlight"
+      },
+      "checked": "2026-12-05"
+    },
+    "7jcllc5ziBqdkOX3gPjXR1": {
+      "fields": {
+        "title": "Magic Spotlight: Nauctis — Toronto, Canada",
+        "type": "Magic Spotlight Series",
+        "dates": "March 20–21 2027",
+        "start": "2027-03-20T10:00-07:00",
+        "end": "2027-03-21T20:00-07:00",
+        "location": "Toronto, Canada",
+        "link": "https://magic.gg/spotlight"
+      },
+      "checked": "2026-12-05"
+    },
+    "3yIneIJdjF5vtsgtxLMxjQ": {
+      "fields": {
+        "title": "Magic Spotlight: Marvel Darkhold Destiny — Seattle, US",
+        "type": "Magic Spotlight Series",
+        "dates": "April 24–25 2027",
+        "start": "2027-04-24T10:00-07:00",
+        "end": "2027-04-25T20:00-07:00",
+        "location": "Seattle, US",
+        "link": "https://magic.gg/spotlight"
+      },
+      "checked": "2026-12-05"
+    },
+    "4P37PGRzN37bDSvYY3gjg1": {
+      "fields": {
+        "title": "Magic Spotlight: Marvel Darkhold Destiny — Beijing, China",
+        "type": "Magic Spotlight Series",
+        "dates": "May 22–23 2027",
+        "start": "2027-05-22T10:00-07:00",
+        "end": "2027-05-23T20:00-07:00",
+        "location": "Beijing, China",
+        "link": "https://magic.gg/spotlight"
+      },
+      "checked": "2026-12-05"
+    },
+    "7gcIfz9ihxpe1Xs4ps5F5q": {
+      "fields": {
+        "title": "Magic Spotlight: Kamigawa Titanbreach — Hartford, US",
+        "type": "Magic Spotlight Series",
+        "dates": "June 12–13 2027",
+        "start": "2027-06-12T10:00-07:00",
+        "end": "2027-06-13T20:00-07:00",
+        "location": "Hartford, US",
+        "link": "https://magic.gg/spotlight"
+      },
+      "checked": "2026-12-05"
+    }
   }
 }
