@@ -34,6 +34,16 @@ All the data lives in [`data/events.json`](data/events.json). Each event looks l
 | optional | `set`, `organizer`, `venue`, `feeds` (what it qualifies for: the id of a listed event, which the page links to, or plain text), `notes` |
 | `links` | Any of `event` (the organizer's page), `info`, `stream`, `coverage`, `results`, `decklists`, `melee` (the melee.gg tournament): a full `https://` URL, or a key of the top-level `sources` map |
 
+### RCQ seasons
+
+The compact view marks the weekends each round of Regional Championship Qualifiers covers, in a strip beside the schedule (the "Show RCQ seasons" toggle turns it off). The rounds are the top-level `rcqSeasons` list in the same file, in date order:
+
+```json
+{ "start": "2026-12-11", "end": "2027-03-07", "formats": ["standard", "limited"], "info": "rcRound2" }
+```
+
+`formats` uses the event format keys, and `info` is the announcement (a `sources` key or a full `https://` URL). Wizards announces each round in a magic.gg "Play Update" article.
+
 Then run:
 
 ```sh

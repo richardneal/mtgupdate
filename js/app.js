@@ -3,6 +3,7 @@ import {
   regionOf, countryName, flag, todayISO, status, dateRange, weekdayRange,
   monthKey, monthLabel, countdown, resolveLink, formatLabel, filterEvents,
   sortEvents, filtersFromParams, filtersToParams, toICS, matchesLoc, weekendOf,
+  rcqMarks, rcqSeasonName,
 } from './core.js';
 
 const $ = (sel) => document.querySelector(sel);
@@ -33,6 +34,9 @@ let filters = { ...EMPTY_FILTERS };
 // 'compact' (a line per event, grouped by weekend; the default) or 'list' (every detail).
 // Kept in the URL and remembered for the next visit.
 let view = 'compact';
+// The RCQ season strip beside the compact view: on unless turned off, which the URL
+// (rcq=0) and the next visit remember.
+let showRcq = true;
 const today = todayISO();
 
 // ---- Theme ---------------------------------------------------------------
@@ -187,12 +191,15 @@ function syncControls() {
   if ($('#q').value !== filters.q) $('#q').value = filters.q;
   $('#past').checked = filters.past;
   for (const b of document.querySelectorAll('.view-toggle button')) b.setAttribute('aria-pressed', String(b.dataset.view === view));
+  $('#rcq').checked = showRcq;
+  $('#rcq-toggle').hidden = !rcqApplies();
   $('#reset').hidden = !(filters.types.length || filters.formats.length || filters.locs.length || filters.q.trim());
 }
 
 function writeURL() {
   const params = filtersToParams(filters);
   if (view === 'list') params.set('view', 'list');
+  if (!showRcq) params.set('rcq', '0');
   const p = params.toString();
   const url = `${location.pathname}${p ? `?${p}` : ''}${location.hash}`;
   history.replaceState(null, '', url);
@@ -350,6 +357,31 @@ function toggleRow(li, open) {
   button.setAttribute('aria-expanded', String(show));
 }
 
+// The season strip goes with Regional Championships: only in the compact view, and only while
+// they are among the events shown.
+function rcqApplies() {
+  return view === 'compact' && !!data.rcqSeasons?.length && (!filters.types.length || filters.types.includes('rc'));
+}
+
+// The labels the strip puts beside a weekend, from its mark (rcqMarks). Wide, they sit in the
+// month column, left of the bar; on narrow screens, in line above and below the weekend.
+function rcqNotes(mark, firstInMonth) {
+  const { season } = mark;
+  const label = (dates) => el('p', { class: 'rcq-note' },
+    el('span', { class: 'rcq-kicker' }, 'RCQ season'),
+    el('span', { class: 'rcq-sep' }, ': '),
+    el('a', { class: 'rcq-name', href: resolveLink(data, season.info), target: '_blank', rel: 'noopener' }, rcqSeasonName(season)),
+    el('span', { class: 'rcq-sep' }, ', '),
+    // Kept in whole pieces so a narrow column breaks after the dash, not inside a date.
+    el('span', { class: 'rcq-dates' }, dates.flatMap((d, i) => [i ? ' ' : '', el('span', { class: 'nw' }, d)])));
+  const before = season && mark.first ? label([`${dayLabel(season.start)} –`, dayLabel(season.end)])
+    : season && firstInMonth ? label([`to ${dayLabel(season.end)}`])
+    : mark.until ? el('p', { class: 'rcq-note rcq-gap' }, `No RCQ season until ${dayLabel(mark.until)}`)
+    : null;
+  const after = season && mark.last ? el('p', { class: 'rcq-note rcq-end' }, `Season ends ${dayLabel(season.end)}`) : null;
+  return { before, after };
+}
+
 // Months, then the weekends in them (nearly every event runs over one), then the events.
 function renderCompact(shown) {
   const weekends = new Map();
@@ -364,13 +396,36 @@ function renderCompact(shown) {
     if (!months.has(k)) months.set(k, []);
     months.get(k).push(w);
   }
+  const strip = showRcq && rcqApplies();
+  const marks = strip ? rcqMarks(data.rcqSeasons, [...weekends.values()]) : [];
+  let n = 0;
   return [...months].map(([k, ws]) => {
     const [month, year] = monthLabel(k).split(' ');
-    return el('section', { class: 'month compact', 'aria-label': monthLabel(k) },
-      el('h2', {}, el('span', { class: 'm' }, month), el('span', { class: 'y' }, year)),
-      el('div', { class: 'weekends' }, ws.map((w) => el('section', { class: 'weekend', 'aria-label': `${dayLabel(w.start)} to ${dayLabel(w.end)}` },
+    let noteUnderMonth = false;
+    const sections = ws.map((w, i) => {
+      const mark = marks[n++];
+      if (!mark) {
+        return el('section', { class: 'weekend', 'aria-label': `${dayLabel(w.start)} to ${dayLabel(w.end)}` },
+          el('h3', { class: 'wk' }, `${dayLabel(w.start)} – ${dayLabel(w.end)}`),
+          el('ol', {}, w.events.map(renderCompactRow)));
+      }
+      const { before, after } = rcqNotes(mark, i === 0);
+      if (before && i === 0) noteUnderMonth = true;
+      const cls = ['weekend',
+        mark.season && 'rcq',
+        mark.season && mark.first && 'rcq-first',
+        mark.season && mark.last && 'rcq-last',
+        mark.fromAbove && i === 0 && 'rcq-bridge',
+        before && i === 0 && 'rcq-under-month'].filter(Boolean).join(' ');
+      return el('section', { class: cls, 'aria-label': `${dayLabel(w.start)} to ${dayLabel(w.end)}` },
+        before,
         el('h3', { class: 'wk' }, `${dayLabel(w.start)} – ${dayLabel(w.end)}`),
-        el('ol', {}, w.events.map(renderCompactRow))))));
+        el('ol', {}, w.events.map(renderCompactRow)),
+        after);
+    });
+    return el('section', { class: `month compact${strip ? ' with-rcq' : ''}${noteUnderMonth ? ' rcq-tall' : ''}`, 'aria-label': monthLabel(k) },
+      el('h2', {}, el('span', { class: 'm' }, month), el('span', { class: 'y' }, year)),
+      el('div', { class: 'weekends' }, sections));
   });
 }
 
@@ -501,6 +556,9 @@ async function main() {
   let saved = null;
   try { saved = localStorage.getItem('view'); } catch { /* storage unavailable */ }
   view = (params.get('view') || saved) === 'list' ? 'list' : 'compact';
+  let savedRcq = null;
+  try { savedRcq = localStorage.getItem('rcq'); } catch { /* storage unavailable */ }
+  showRcq = (params.get('rcq') ?? savedRcq) !== '0';
   buildTypeChips();
 
   buildMenus();
@@ -513,6 +571,11 @@ async function main() {
     });
   }
   $('#past').addEventListener('change', (ev) => { filters.past = ev.target.checked; update(); });
+  $('#rcq').addEventListener('change', (ev) => {
+    showRcq = ev.target.checked;
+    try { if (showRcq) localStorage.removeItem('rcq'); else localStorage.setItem('rcq', '0'); } catch { /* storage unavailable */ }
+    update({ scroll: false });
+  });
   $('#reset').addEventListener('click', reset);
   let t;
   $('#q').addEventListener('input', (ev) => {

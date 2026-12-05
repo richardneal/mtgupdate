@@ -374,6 +374,36 @@ svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width:
 .crow-details .event { border-top: 1px dashed var(--rule-strong); }
 .crow.is-target .crow-main { animation: target 2.4s ease-out; }
 
+/* ---- RCQ seasons: a bar in the month column beside the weekends each season covers ---- */
+
+.toggle[hidden] { display: none; }
+/* The month name stays pinned as you scroll; the strip's labels slide under it, the bar past it. */
+.month.with-rcq h2 { z-index: 2; margin-right: 30px; padding-bottom: 8px; background: var(--paper); }
+.month.with-rcq.rcq-tall { min-height: 150px; }
+.with-rcq .weekend { position: relative; }
+.weekend.rcq::before {
+  content: ""; position: absolute; left: -20px; top: 0; bottom: 0; width: 4px; background: var(--rc);
+}
+.weekend.rcq-first::before { top: 14px; border-top-left-radius: 2px; border-top-right-radius: 2px; }
+.weekend.rcq-first::after {
+  content: ""; position: absolute; left: -24px; top: 10px; width: 12px; height: 12px; border-radius: 50%; background: var(--rc);
+}
+/* Carry on from the month before, across the gap above the month's rule. */
+.weekend.rcq-bridge::before { top: -30px; }
+.weekend.rcq-last::before { bottom: 46px; border-bottom-left-radius: 2px; border-bottom-right-radius: 2px; }
+.rcq-note {
+  position: absolute; z-index: 1; top: 12px; left: calc(-1 * var(--rail)); width: calc(var(--rail) - 40px);
+  color: var(--muted); font-size: 13px; line-height: 1.3;
+}
+.rcq-under-month > .rcq-note:first-child { top: 76px; }
+.rcq-note.rcq-end { top: auto; bottom: 8px; }
+.rcq-note > span, .rcq-note > a { display: block; }
+.rcq-kicker { font-size: 12.5px; font-weight: 600; }
+.rcq-name { color: var(--rc); font: 600 18px/1.05 var(--display); text-decoration: none; margin: 1px 0; }
+.rcq-name:hover { text-decoration: underline; text-decoration-thickness: 1px; }
+.rcq-sep { display: none !important; }
+.rcq-note .nw { white-space: nowrap; }
+
 /* ---- Footer ---- */
 
 .foot { margin-top: 72px; border-top: 1px solid var(--rule); }
@@ -395,6 +425,21 @@ svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width:
   .event { grid-template-columns: 96px minmax(0, 1fr) 170px; }
   .crow-main { grid-template-columns: 58px minmax(0, 1fr) 170px 125px; }
   .side { grid-column: 2 / -1; flex-direction: row; align-items: baseline; padding-top: 0; text-align: left; }
+  /* No month column: the bar moves into the left margin, the labels into the weekend. */
+  .month.with-rcq h2 { margin-right: 0; padding-bottom: 2px; background: none; }
+  .month.with-rcq.rcq-tall { min-height: 0; }
+  .weekend.rcq::before, .weekend.rcq-bridge::before { left: -11px; width: 3px; top: 0; }
+  .weekend.rcq-first::before { top: 12px; }
+  .weekend.rcq-last::before { bottom: 30px; }
+  .weekend.rcq-first::after { display: none; }
+  .rcq-note, .rcq-under-month > .rcq-note:first-child, .rcq-note.rcq-end {
+    position: static; width: auto; padding: 10px 0 0; font-size: 14px;
+  }
+  .rcq-note.rcq-end { padding: 2px 0 8px; }
+  .rcq-note > span, .rcq-note > a { display: inline; }
+  .rcq-sep { display: inline !important; }
+  .rcq-kicker { font-size: 14px; }
+  .rcq-name { font: 600 14px var(--text); }
 }
 
 /* No room for a format column of its own, so the format takes the countdown's place: the

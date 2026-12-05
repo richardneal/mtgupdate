@@ -267,6 +267,41 @@ export function sortEvents(events) {
     a.city.localeCompare(b.city));
 }
 
+// ---- RCQ seasons -------------------------------------------------------
+// Each round of Regional Championship Qualifiers runs for a few months in set formats. The
+// compact view marks the weekends each season covers in a strip beside the schedule.
+
+// "Standard or Limited"
+export function rcqSeasonName(season) {
+  return season.formats.map((f) => FORMATS[f]).join(' or ');
+}
+
+// One mark per listed weekend ({ start, end }, in order): the season covering it, if any, and
+// where the strip's labels go. `first`: the first listed weekend of its season; `last`: the last
+// one, when the season ends before the next listed weekend; `fromAbove`: the weekend before is in
+// the same season, so the bar carries on; `until`: the first listed weekend between seasons,
+// with the next season still to come (its start date).
+export function rcqMarks(seasons, weekends) {
+  const covering = (w) => (seasons || []).find((s) => s.start <= w.end && s.end >= w.start) || null;
+  const found = weekends.map(covering);
+  return weekends.map((w, i) => {
+    const season = found[i];
+    const prev = i > 0 ? found[i - 1] : undefined;
+    const next = i < weekends.length - 1 ? found[i + 1] : undefined;
+    if (season) {
+      return {
+        season,
+        first: prev !== season,
+        last: next !== undefined && next !== season,
+        fromAbove: prev === season,
+        until: null,
+      };
+    }
+    const upcoming = (seasons || []).find((s) => s.start > w.end);
+    return { season: null, first: false, last: false, fromAbove: false, until: prev === null ? null : upcoming?.start ?? null };
+  });
+}
+
 // ---- URL state ---------------------------------------------------------
 
 export function filtersFromParams(params) {
@@ -377,6 +412,15 @@ export function validate(data) {
   if (!iso.test(data.updated || '')) errors.push('updated: missing or not YYYY-MM-DD');
   for (const [name, url] of Object.entries(data.organizers || {})) {
     if (!/^https:\/\//.test(url)) errors.push(`organizers.${name}: not an https URL`);
+  }
+  for (const [i, r] of (data.rcqSeasons || []).entries()) {
+    const at = `rcqSeasons[${i}]`;
+    if (!iso.test(r.start || '') || !iso.test(r.end || '')) errors.push(`${at}: start/end must be YYYY-MM-DD`);
+    else if (r.end < r.start) errors.push(`${at}: end is before start`);
+    else if (i > 0 && r.start <= data.rcqSeasons[i - 1].end) errors.push(`${at}: starts before the season before it ends`);
+    if (!Array.isArray(r.formats) || !r.formats.length) errors.push(`${at}: formats must be a non-empty list`);
+    else for (const f of r.formats) if (!FORMATS[f] || f === 'tbd') errors.push(`${at}: unknown format "${f}"`);
+    if (r.info !== undefined && !/^https:\/\//.test(resolveLink(data, r.info))) errors.push(`${at}: info is neither a source key nor an https URL`);
   }
   for (const [i, e] of (data.events || []).entries()) {
     const at = `events[${i}] (${e.id || 'no id'})`;

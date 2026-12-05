@@ -4,6 +4,7 @@ import { readFileSync } from 'node:fs';
 import {
   validate, filterEvents, filtersFromParams, filtersToParams, status, countdown,
   dateRange, weekdayRange, toICS, feedsTarget, venuePlace, mapsUrl, regionOf, flag, EMPTY_FILTERS, weekendOf, isWeekend, withinWeekend,
+  rcqMarks, rcqSeasonName,
 } from '../js/core.js';
 
 const data = JSON.parse(readFileSync(new URL('../data/events.json', import.meta.url), 'utf8'));
@@ -175,4 +176,45 @@ test('organizer sites are https', () => {
 test('every Spotlight is listed by its Friday-to-Sunday convention weekend', () => {
   const off = data.events.filter((e) => e.type === 'spotlight' && !isWeekend(e)).map((e) => `${e.id} ${e.start}–${e.end}`);
   assert.deepEqual(off, []);
+});
+
+// Made-up seasons, so changes to the real ones can't break these tests.
+const SEASONS = [
+  { start: '2027-01-02', end: '2027-02-28', formats: ['standard', 'limited'] },
+  { start: '2027-04-10', end: '2027-06-27', formats: ['modern'] },
+];
+const wk = (start) => ({ start, end: weekendOf(start).end });
+
+test('RCQ seasons are named by their formats', () => {
+  assert.equal(rcqSeasonName(SEASONS[0]), 'Standard or Limited');
+  assert.equal(rcqSeasonName(SEASONS[1]), 'Modern');
+});
+
+test('the RCQ strip marks the weekends each season covers', () => {
+  const weekends = ['2027-01-01', '2027-01-15', '2027-02-26', '2027-03-12', '2027-03-19', '2027-04-09', '2027-04-23'].map(wk);
+  const marks = rcqMarks(SEASONS, weekends);
+  const named = marks.map((m) => m.season && rcqSeasonName(m.season));
+  // A weekend that only touches a season (Fri Jan 1 – Sun Jan 3; Fri Apr 9 – Sun Apr 11) counts.
+  assert.deepEqual(named, ['Standard or Limited', 'Standard or Limited', 'Standard or Limited', null, null, 'Modern', 'Modern']);
+  assert.deepEqual(marks.map((m) => m.first), [true, false, false, false, false, true, false]);
+  assert.deepEqual(marks.map((m) => m.fromAbove), [false, true, true, false, false, false, true]);
+  // The season ends before the next listed weekend; the last weekend shown might not be its end.
+  assert.deepEqual(marks.map((m) => m.last), [false, false, true, false, false, false, false]);
+  // Between seasons, the first weekend says when the next one starts; the next stays quiet.
+  assert.deepEqual(marks.map((m) => m.until), [null, null, null, '2027-04-10', null, null, null]);
+});
+
+test('the RCQ strip says when the first season starts, and nothing after the last', () => {
+  assert.equal(rcqMarks(SEASONS, [wk('2026-12-04')])[0].until, '2027-01-02');
+  assert.equal(rcqMarks(SEASONS, [wk('2027-07-02')])[0].until, null);
+  assert.deepEqual(rcqMarks(undefined, [wk('2027-01-08')]).map((m) => m.season), [null]);
+});
+
+test('validate checks RCQ seasons', () => {
+  const bad = (seasons) => validate({ ...data, rcqSeasons: seasons }).join('\n');
+  assert.equal(bad(SEASONS), '');
+  assert.match(bad([{ start: '2027-02-01', end: '2027-01-01', formats: ['modern'] }]), /rcqSeasons\[0\]: end is before start/);
+  assert.match(bad([SEASONS[0], { ...SEASONS[1], start: '2027-02-20' }]), /rcqSeasons\[1\]: starts before/);
+  assert.match(bad([{ ...SEASONS[0], formats: ['chess'] }]), /unknown format "chess"/);
+  assert.match(bad([{ ...SEASONS[0], info: 'http://insecure' }]), /rcqSeasons\[0\]: info/);
 });
