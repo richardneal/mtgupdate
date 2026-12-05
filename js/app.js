@@ -30,9 +30,9 @@ const LINKS = [
 
 let data;
 let filters = { ...EMPTY_FILTERS };
-// 'list' (every detail) or 'compact' (a line per event, grouped by weekend). Kept in the URL
-// and remembered for the next visit.
-let view = 'list';
+// 'compact' (a line per event, grouped by weekend; the default) or 'list' (every detail).
+// Kept in the URL and remembered for the next visit.
+let view = 'compact';
 const today = todayISO();
 
 // ---- Theme ---------------------------------------------------------------
@@ -192,7 +192,7 @@ function syncControls() {
 
 function writeURL() {
   const params = filtersToParams(filters);
-  if (view === 'compact') params.set('view', 'compact');
+  if (view === 'list') params.set('view', 'list');
   const p = params.toString();
   const url = `${location.pathname}${p ? `?${p}` : ''}${location.hash}`;
   history.replaceState(null, '', url);
@@ -236,15 +236,17 @@ function showLiveStreams() {
     const up = liveChannels.get(a.dataset.twitch) === true;
     a.classList.toggle('live', up);
     a.textContent = up ? 'Watch live' : 'Stream';
-    // "Day 2 of 3" becomes "Live now, day 2 of 3" only while the broadcast is on.
-    const row = a.closest('.event');
-    const status = row?.querySelector('.countdown');
-    if (!status) continue;
-    row.classList.toggle('on-air', up);
-    const text = status.dataset.text;
-    status.replaceChildren(...(up
-      ? [el('span', { class: 'live-dot', 'aria-hidden': 'true' }), `Live now, ${text.charAt(0).toLowerCase()}${text.slice(1)}`]
-      : [text]));
+    // "Day 2 of 3" becomes "Live now, day 2 of 3" only while the broadcast is on. In the compact
+    // view the one-line row the card opens from says just "Live now": its narrow status column
+    // can't hold more, and the card underneath has the day.
+    for (const row of [a.closest('.event'), a.closest('.crow')]) {
+      const status = row?.querySelector('.countdown');
+      if (!status) continue;
+      row.classList.toggle('on-air', up);
+      const text = status.dataset.text;
+      const label = row.classList.contains('crow') ? 'Live now' : `Live now, ${text.charAt(0).toLowerCase()}${text.slice(1)}`;
+      status.replaceChildren(...(up ? [el('span', { class: 'live-dot', 'aria-hidden': 'true' }), label] : [text]));
+    }
   }
 }
 
@@ -314,7 +316,8 @@ const dayLabel = (iso) => {
   return `${WEEKDAYS[d.getUTCDay()]} ${MONTHS[d.getUTCMonth()]} ${d.getUTCDate()}`;
 };
 
-// One line per event; clicking it opens the full details underneath.
+// One line per event; clicking it opens the full details underneath. An event under way
+// starts open, so its stream and results are a glance away rather than a click.
 function renderCompactRow(e) {
   const s = status(e, today);
   const details = el('div', { class: 'crow-details', id: `${e.id}-details`, hidden: true });
@@ -325,9 +328,12 @@ function renderCompactRow(e) {
   el('span', { class: 'c-days' }, weekdayRange(e.start, e.end)),
   el('span', { class: 'c-name' }, e.name),
   el('span', { class: 'c-fmt' }, formatLabel(e)),
-  el('span', { class: 'c-place' }, cityKnown(e) ? e.city : 'Location TBD', ...(e.country ? [', ', el('span', { class: 'flag', 'aria-hidden': 'true' }, flag(e.country)), countryName(e.country)] : [])),
+  el('span', { class: 'c-place' }, cityKnown(e) ? e.city : 'Location TBD', ...(e.country ? [', ', el('span', { class: 'flag', 'aria-hidden': 'true' }, flag(e.country)), countryName(e.country)] : []),
+    // On phones the format rides on the place line; wider, it has a column of its own.
+    el('span', { class: 'c-place-fmt' }, ` · ${formatLabel(e)}`)),
   el('span', { class: 'c-status countdown', 'data-text': countdown(e, today) }, countdown(e, today)));
   const li = el('li', { class: `crow t-${e.type} is-${s}`, id: e.id, 'data-row': true }, button, details);
+  if (s === 'live') toggleRow(li, true);
   return li;
 }
 
@@ -494,7 +500,7 @@ async function main() {
   filters = filtersFromParams(params);
   let saved = null;
   try { saved = localStorage.getItem('view'); } catch { /* storage unavailable */ }
-  view = (params.get('view') || saved) === 'compact' ? 'compact' : 'list';
+  view = (params.get('view') || saved) === 'list' ? 'list' : 'compact';
   buildTypeChips();
 
   buildMenus();
