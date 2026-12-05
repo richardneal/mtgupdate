@@ -302,7 +302,7 @@
       "id": "2027-spotlight-minneapolis",
       "type": "spotlight",
       "name": "Spotlight: Star Trek",
-      "start": "2027-01-09",
+      "start": "2027-01-08",
       "end": "2027-01-10",
       "formats": [
         "limited"
@@ -544,7 +544,7 @@
       "id": "2027-spotlight-toronto",
       "type": "spotlight",
       "name": "Spotlight: Nauctis",
-      "start": "2027-03-20",
+      "start": "2027-03-19",
       "end": "2027-03-21",
       "formats": [
         "limited"
@@ -603,7 +603,7 @@
       "id": "2027-spotlight-seattle",
       "type": "spotlight",
       "name": "Spotlight: Marvel Darkhold Destiny",
-      "start": "2027-04-24",
+      "start": "2027-04-23",
       "end": "2027-04-25",
       "formats": [
         "modern"
@@ -668,7 +668,7 @@
       "id": "2027-spotlight-beijing",
       "type": "spotlight",
       "name": "Spotlight: Marvel Darkhold Destiny",
-      "start": "2027-05-22",
+      "start": "2027-05-21",
       "end": "2027-05-23",
       "formats": [
         "modern"
@@ -688,7 +688,7 @@
       "id": "2027-spotlight-hartford",
       "type": "spotlight",
       "name": "Spotlight: Kamigawa: Titanbreach",
-      "start": "2027-06-12",
+      "start": "2027-06-11",
       "end": "2027-06-13",
       "formats": [
         "limited"
@@ -729,7 +729,7 @@
       "id": "2027-spotlight-montreal",
       "type": "spotlight",
       "name": "Spotlight: Kamigawa: Titanbreach",
-      "start": "2027-07-24",
+      "start": "2027-07-23",
       "end": "2027-07-25",
       "formats": [
         "limited"
@@ -749,7 +749,7 @@
       "id": "2027-spotlight-shizuoka",
       "type": "spotlight",
       "name": "Spotlight: Kamigawa: Titanbreach",
-      "start": "2027-07-24",
+      "start": "2027-07-23",
       "end": "2027-07-25",
       "formats": [
         "limited"
@@ -769,7 +769,7 @@
       "id": "2027-spotlight-dc",
       "type": "spotlight",
       "name": "Spotlight: Team Limited",
-      "start": "2027-08-14",
+      "start": "2027-08-13",
       "end": "2027-08-15",
       "formats": [
         "team-limited"
@@ -807,6 +807,25 @@
       }
     },
     {
+      "id": "2027-spotlight-sydney",
+      "type": "spotlight",
+      "name": "Spotlight: Team Limited",
+      "start": "2027-09-03",
+      "end": "2027-09-05",
+      "formats": [
+        "team-limited"
+      ],
+      "city": "Sydney",
+      "country": "AU",
+      "lat": -33.87,
+      "lng": 151.21,
+      "organizer": "Let's Play Games",
+      "links": {
+        "info": "comp2027"
+      },
+      "feeds": "Pro Tour TBD"
+    },
+    {
       "id": "2027-spotlight-utrecht",
       "type": "spotlight",
       "name": "Spotlight: Team Limited",
@@ -820,25 +839,6 @@
       "lat": 52.09,
       "lng": 5.12,
       "organizer": "Fanfinity",
-      "links": {
-        "info": "comp2027"
-      },
-      "feeds": "Pro Tour TBD"
-    },
-    {
-      "id": "2027-spotlight-sydney",
-      "type": "spotlight",
-      "name": "Spotlight: Team Limited",
-      "start": "2027-09-04",
-      "end": "2027-09-05",
-      "formats": [
-        "team-limited"
-      ],
-      "city": "Sydney",
-      "country": "AU",
-      "lat": -33.87,
-      "lng": 151.21,
-      "organizer": "Let's Play Games",
       "links": {
         "info": "comp2027"
       },
@@ -906,7 +906,7 @@
       "id": "2027-spotlight-dfw",
       "type": "spotlight",
       "name": "Spotlight: Zhalfir",
-      "start": "2027-10-23",
+      "start": "2027-10-22",
       "end": "2027-10-24",
       "formats": [
         "pioneer"

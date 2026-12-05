@@ -171,3 +171,8 @@ test('organizer sites are https', () => {
   assert.ok(Object.keys(data.organizers).length > 0);
   assert.match(validate({ ...data, organizers: { X: 'http://insecure' } }).join('\n'), /organizers\.X/);
 });
+
+test('every Spotlight is listed by its Friday-to-Sunday convention weekend', () => {
+  const off = data.events.filter((e) => e.type === 'spotlight' && !isWeekend(e)).map((e) => `${e.id} ${e.start}–${e.end}`);
+  assert.deepEqual(off, []);
+});

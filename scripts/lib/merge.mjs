@@ -1,6 +1,6 @@
 // Applies proposed event changes to the schedule, one at a time, keeping only those that
 // leave the data valid. Used by scripts/update-events.mjs; tested in tests/merge.test.mjs.
-import { validate, withinWeekend } from '../../js/core.js';
+import { validate, withinWeekend, weekendOf } from '../../js/core.js';
 
 // An event goes on the schedule as soon as its type and dates are known; the rest is filled in
 // as it's announced.
@@ -76,6 +76,9 @@ export function applyChanges(data, changes, { source } = {}) {
       diffs = [['added', null, `${event.name}, ${event.city}, ${event.start}–${event.end}`]];
     }
 
+    // Spotlights are listed by their convention weekend: Friday to Sunday.
+    const weekend = event.type === 'spotlight' && weekendOf(event.start);
+    if (weekend) { event.start = weekend.start; event.end = weekend.end; }
     const errors = validate(next).filter((e) => e.includes(`(${change.id})`) || !e.includes('('));
     if (!withinWeekend(event)) errors.push(`${event.start}–${event.end} is not within one Friday–Sunday weekend`);
     if (errors.length) {

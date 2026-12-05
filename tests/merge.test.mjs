@@ -89,3 +89,12 @@ test('an event goes on the schedule once its type and dates are known', () => {
   const e = byId(out, '2027-pt-december');
   assert.deepEqual([e.name, e.formats, e.city, e.country], ['Pro Tour', ['tbd'], 'TBD', undefined]);
 });
+
+test('a Spotlight gets its whole convention weekend', () => {
+  const { data: out } = applyChanges(data, [{
+    action: 'add', id: '2027-spotlight-test', reason: 'Announced', evidence: 'Spotlight on June 12-13, 2027',
+    fields: { type: 'spotlight', start: '2027-06-12', end: '2027-06-13', city: 'Test' },
+  }]);
+  const e = byId(out, '2027-spotlight-test');
+  assert.deepEqual([e.start, e.end], ['2027-06-11', '2027-06-13']);
+});
