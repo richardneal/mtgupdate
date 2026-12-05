@@ -1,5 +1,5 @@
 {
-  "about": "Where scripts/update-events.mjs looks for new or changed event information, and how to check each place. Organizer pages are the most authoritative source for dates and venues; Wizards' announcements are authoritative for which events exist. Kinds: 'magicgg-news' and 'wizards-news' are article lists (each new matching article is read once), 'rss' is a feed (same), 'page' is one page read again whenever its text changes. 'match' and 'exclude' are case-insensitive regexes tested against an article's title, URL and categories.",
+  "about": "Where scripts/update-events.mjs looks for new or changed event information, and how to check each place. Organizer pages are the most authoritative source for dates and venues; Wizards' announcements are authoritative for which events exist. Kinds: 'magicgg-news' and 'wizards-news' are article lists (each new matching article is read once), 'rss' is a feed (same), 'page' is one page read again whenever its text changes. 'magicgg-schedule' is magic.gg's event calendar, read entry by entry: an entry is read when it is new or any of its details changed. 'match' and 'exclude' are case-insensitive regexes tested against an article's title, URL and categories (for 'magicgg-schedule', against \"<type> | <title>\" of each entry).",
   "sources": [
     {
       "id": "magicgg",
@@ -9,6 +9,14 @@
       "check": "Wizards' competitive news site. Announces Spotlight stops, Regional Championship rounds (\"Play Update\" posts), Pro Tour and Worlds fact sheets, and posts final standings, decklists and metagame breakdowns after each event. Use it for new events, invitations and prizes, and for results, decklists and coverage links on events already listed.",
       "match": "pro[- ]tour|regional[- ]championship|\\brcq?s?\\b|spotlight|world[- ]championship|limited[- ]championship|premier[- ]play|play[- ]update|magiccon|fact[- ]sheet|final[- ]standings|decklists|viewers?[- ]guide|top[- ]8",
       "exclude": "arena|mtgo|magic[- ]online|\\bmocs\\b"
+    },
+    {
+      "id": "magicgg-schedule",
+      "name": "magic.gg schedule",
+      "kind": "magicgg-schedule",
+      "url": "https://magic.gg/schedule",
+      "check": "Wizards' own calendar of upcoming events, read straight from the page's data. Each block is one entry that is new on the calendar or changed since it was last read; a changed entry says what it said before. Entries of type 'Championships' are the Regional Championships, under their regional series' names: Regional Championship at SCG (US), F2F Tour Weekend (Canada), Ultimate Guard Magic Regional Championship (Europe), Central America Regional Championship (Mexico), South America Series, Champions Cup (Japan), MTG China Open (China), SEA Championship Final, Super Series Finals (Australia and New Zealand) and MIT Championship (Taiwan). Other 'Championships' entries, such as Dragon Shield Cup finals, aren't events we list. Use the entries to add events we don't list and to correct dates and cities. The calendar's details are entered by hand and are sometimes wrong: start and end times carry a US Pacific offset whatever the venue, and 'Dates shown' can disagree with the title. When the title gives dates, they win; when an entry's details disagree with each other, don't change dates we already list. Spotlights are listed here by their main event's days; keep listing a Spotlight by its Friday-to-Sunday convention weekend. The link is often a general announcement or magic.gg/spotlight; use it as links.info only when it is about this event and we have no info link.",
+      "match": "^(pro tour|championships|world championships?|magic spotlight series|limited championship)\\b"
     },
     {
       "id": "wizards",
