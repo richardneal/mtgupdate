@@ -363,9 +363,11 @@ function rcqApplies() {
   return view === 'compact' && !!data.rcqSeasons?.length && (!filters.types.length || filters.types.includes('rc'));
 }
 
-// The labels the strip puts beside a weekend, from its mark (rcqMarks). Wide, they sit in the
-// month column, left of the bar; on narrow screens, in line above and below the weekend.
-function rcqNotes(mark, firstInMonth) {
+// The label the strip puts beside a weekend, from its mark (rcqMarks), or null. A month's first
+// weekend has its label under the month name, in the month column's own flow, so the month grows
+// to hold it; a later weekend's sits beside it. On narrow screens, both sit in line above it.
+// (No label where a season ends: the label in that month already gives its last day.)
+function rcqNote(mark, firstInMonth) {
   const { season } = mark;
   const label = (dates) => el('p', { class: 'rcq-note' },
     el('span', { class: 'rcq-kicker' }, 'RCQ season'),
@@ -374,12 +376,10 @@ function rcqNotes(mark, firstInMonth) {
     el('span', { class: 'rcq-sep' }, ', '),
     // Kept in whole pieces so a narrow column breaks after the dash, not inside a date.
     el('span', { class: 'rcq-dates' }, dates.flatMap((d, i) => [i ? ' ' : '', el('span', { class: 'nw' }, d)])));
-  const before = season && mark.first ? label([`${dayLabel(season.start)} –`, dayLabel(season.end)])
+  return season && mark.first ? label([`${dayLabel(season.start)} –`, dayLabel(season.end)])
     : season && firstInMonth ? label([`to ${dayLabel(season.end)}`])
     : mark.until ? el('p', { class: 'rcq-note rcq-gap' }, `No RCQ season until ${dayLabel(mark.until)}`)
     : null;
-  const after = season && mark.last ? el('p', { class: 'rcq-note rcq-end' }, `Season ends ${dayLabel(season.end)}`) : null;
-  return { before, after };
 }
 
 // Months, then the weekends in them (nearly every event runs over one), then the events.
@@ -401,7 +401,7 @@ function renderCompact(shown) {
   let n = 0;
   return [...months].map(([k, ws]) => {
     const [month, year] = monthLabel(k).split(' ');
-    let noteUnderMonth = false;
+    let railNote = null;
     const sections = ws.map((w, i) => {
       const mark = marks[n++];
       if (!mark) {
@@ -409,22 +409,22 @@ function renderCompact(shown) {
           el('h3', { class: 'wk' }, `${dayLabel(w.start)} – ${dayLabel(w.end)}`),
           el('ol', {}, w.events.map(renderCompactRow)));
       }
-      const { before, after } = rcqNotes(mark, i === 0);
-      if (before && i === 0) noteUnderMonth = true;
+      const note = rcqNote(mark, i === 0);
+      if (i === 0) railNote = note;
       const cls = ['weekend',
         mark.season && 'rcq',
         mark.season && mark.first && 'rcq-first',
         mark.season && mark.last && 'rcq-last',
         mark.fromAbove && i === 0 && 'rcq-bridge',
-        before && i === 0 && 'rcq-under-month'].filter(Boolean).join(' ');
+        note && i > 0 && 'rcq-note-beside'].filter(Boolean).join(' ');
       return el('section', { class: cls, 'aria-label': `${dayLabel(w.start)} to ${dayLabel(w.end)}` },
-        before,
+        i > 0 ? note : null,
         el('h3', { class: 'wk' }, `${dayLabel(w.start)} – ${dayLabel(w.end)}`),
-        el('ol', {}, w.events.map(renderCompactRow)),
-        after);
+        el('ol', {}, w.events.map(renderCompactRow)));
     });
-    return el('section', { class: `month compact${strip ? ' with-rcq' : ''}${noteUnderMonth ? ' rcq-tall' : ''}`, 'aria-label': monthLabel(k) },
+    return el('section', { class: `month compact${strip ? ' with-rcq' : ''}`, 'aria-label': monthLabel(k) },
       el('h2', {}, el('span', { class: 'm' }, month), el('span', { class: 'y' }, year)),
+      railNote ? el('div', { class: 'rcq-rail' }, railNote) : null,
       el('div', { class: 'weekends' }, sections));
   });
 }

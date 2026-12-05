@@ -377,9 +377,16 @@ svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width:
 /* ---- RCQ seasons: a bar in the month column beside the weekends each season covers ---- */
 
 .toggle[hidden] { display: none; }
-/* The month name stays pinned as you scroll; the strip's labels slide under it, the bar past it. */
+/* The month column holds the month name, then the season's label in its own flow, so a month
+   always grows to hold its label. The month name stays pinned as you scroll; the label slides
+   under it, the bar past it. */
+.month.with-rcq { grid-template-rows: auto 1fr; }
 .month.with-rcq h2 { z-index: 2; margin-right: 30px; padding-bottom: 8px; background: var(--paper); }
-.month.with-rcq.rcq-tall { min-height: 150px; }
+.month.with-rcq > .rcq-rail { grid-column: 1; grid-row: 2; padding: 4px 30px 16px 0; }
+.month.with-rcq > .weekends { grid-column: 2; grid-row: 1 / span 2; display: flex; flex-direction: column; }
+/* A month taller than its weekends (a long label, few events): its last weekend takes the rest,
+   so a season that carries on into the next month keeps its bar to the month's end. */
+.with-rcq .weekends > .weekend:last-child:not(.rcq-last) { flex-grow: 1; }
 .with-rcq .weekend { position: relative; }
 .weekend.rcq::before {
   content: ""; position: absolute; left: -20px; top: -1px; bottom: 0; width: 4px; background: var(--rc);
@@ -391,13 +398,14 @@ svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width:
 }
 /* Carry on from the month before, across the gap above the month's rule. */
 .weekend.rcq-bridge::before { top: -30px; }
-.weekend.rcq-last::before { bottom: 46px; border-bottom-left-radius: 2px; border-bottom-right-radius: 2px; }
-.rcq-note {
+.weekend.rcq-last::before { bottom: 14px; border-bottom-left-radius: 2px; border-bottom-right-radius: 2px; }
+.rcq-note { margin: 0; color: var(--muted); font-size: 13px; line-height: 1.3; }
+/* A season that starts, or a gap that opens, after a month's first weekend: its label sits
+   beside that weekend, which is kept tall enough to hold it. */
+.rcq-note-beside { min-height: 104px; }
+.rcq-note-beside > .rcq-note {
   position: absolute; z-index: 1; top: 12px; left: calc(-1 * var(--rail)); width: calc(var(--rail) - 40px);
-  color: var(--muted); font-size: 13px; line-height: 1.3;
 }
-.rcq-under-month > .rcq-note:first-child { top: 76px; }
-.rcq-note.rcq-end { top: auto; bottom: 8px; }
 .rcq-note > span, .rcq-note > a { display: block; }
 .rcq-kicker { font-size: 12.5px; font-weight: 600; }
 .rcq-name { color: var(--rc); font: 600 18px/1.05 var(--display); text-decoration: none; margin: 1px 0; }
@@ -426,17 +434,15 @@ svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width:
   .event { grid-template-columns: 96px minmax(0, 1fr) 170px; }
   .crow-main { grid-template-columns: 58px minmax(0, 1fr) 170px 125px; }
   .side { grid-column: 2 / -1; flex-direction: row; align-items: baseline; padding-top: 0; text-align: left; }
-  /* No month column: the bar moves into the left margin, the labels into the weekend. */
+  /* No month column: the bar moves into the left margin, the labels in line above the weekends. */
   .month.with-rcq h2 { margin-right: 0; padding-bottom: 2px; background: none; }
-  .month.with-rcq.rcq-tall { min-height: 0; }
+  .month.with-rcq > .rcq-rail { padding: 0; }
+  .rcq-note-beside { min-height: 0; }
   .weekend.rcq::before, .weekend.rcq-bridge::before { left: -11px; width: 3px; top: -1px; }
   .weekend.rcq-first::before { top: 12px; }
-  .weekend.rcq-last::before { bottom: 30px; }
+  .weekend.rcq-last::before { bottom: 8px; }
   .weekend.rcq-first::after { display: none; }
-  .rcq-note, .rcq-under-month > .rcq-note:first-child, .rcq-note.rcq-end {
-    position: static; width: auto; padding: 10px 0 0; font-size: 14px;
-  }
-  .rcq-note.rcq-end { padding: 2px 0 8px; }
+  .rcq-note, .rcq-note-beside > .rcq-note { position: static; width: auto; padding: 10px 0 0; font-size: 14px; }
   .rcq-note > span, .rcq-note > a { display: inline; }
   .rcq-sep { display: inline !important; }
   .rcq-kicker { font-size: 14px; }
