@@ -455,6 +455,18 @@ function scrollToNow(behavior) {
   anchor.scrollIntoView({ block: 'start', behavior });
 }
 
+// The first upcoming row on screen (below whatever is pinned at the top) and how far down it sits,
+// or null when only completed rows are in view.
+function rowOnScreen() {
+  const top = parseFloat(document.documentElement.style.getPropertyValue('--filters-h')) || 0;
+  for (const row of $('#list').querySelectorAll('[data-row]:not(.is-past)')) {
+    const box = row.getBoundingClientRect();
+    if (box.bottom <= top) continue;
+    return box.top < innerHeight ? { id: row.id, y: box.top } : null;
+  }
+  return null;
+}
+
 function update({ url = true, scroll = true } = {}) {
   syncControls();
   render();
@@ -533,7 +545,16 @@ async function main() {
       update();
     });
   }
-  $('#past').addEventListener('change', (ev) => { filters.past = ev.target.checked; update(); });
+  // Completed events come and go above the upcoming ones: hold the upcoming row on screen where it
+  // is, so nothing in view moves. With only completed events in view, go to the next event.
+  $('#past').addEventListener('change', (ev) => {
+    const held = rowOnScreen();
+    filters.past = ev.target.checked;
+    update({ scroll: false });
+    const row = held && document.getElementById(held.id);
+    if (row) scrollBy({ top: row.getBoundingClientRect().top - held.y, behavior: 'instant' });
+    else scrollToNow('instant');
+  });
   $('#reset').addEventListener('click', reset);
   let t;
   $('#q').addEventListener('input', (ev) => {
