@@ -158,12 +158,13 @@ test('location can apply to Regional Championships only', () => {
 });
 
 test('map links search for the building when named, else the city', () => {
-  const dc = data.events.find((e) => e.id === '2027-spotlight-dc');
+  const dc = { venue: 'SCG CON Washington, DC, Walter E. Washington Convention Center', city: 'Washington, DC', country: 'US' };
   assert.equal(venuePlace(dc), 'Walter E. Washington Convention Center');
   assert.match(mapsUrl(dc), /query=Walter%20E\.%20Washington%20Convention%20Center%2C%20Washington%2C%20DC%2C%20USA$/);
-  const tokyo = data.events.find((e) => e.id === '2027-pt-tokyo'); // "MagicCon: Tokyo": no building
-  assert.equal(venuePlace(tokyo), null);
-  assert.match(mapsUrl(tokyo), /query=Tokyo%2C%20Japan$/);
+  // A made-up event, so new venue details in the real data can't break this test.
+  const noBuilding = { venue: 'MagicCon: Tokyo', city: 'Tokyo', country: 'JP' };
+  assert.equal(venuePlace(noBuilding), null);
+  assert.match(mapsUrl(noBuilding), /query=Tokyo%2C%20Japan$/);
 });
 
 test('organizer sites are https', () => {
