@@ -2,7 +2,7 @@
 
 **[mtgupdate.com](https://mtgupdate.com)**: every large competitive Magic: The Gathering event in one place: the big paper events, and the online championships that qualify for them. For the rest of online play, see [mtgoupdate](https://mtgoupdate.com) (Magic Online) and [mtgaupdate](https://mtgaupdate.com) (Arena).
 
-It lists Pro Tours, the World Championship, the Limited Championship, Regional Championships and the Magic Spotlight Series, plus the few online events that award invitations to them: Magic Online's Champions Showcases, MTG Arena's Arena Championships and the Arena Limited Championship. Events can be filtered by type and location (region or country), searched by city, set, format or organizer, and added to a calendar one at a time or all together through the subscribable feed at `/calendar.ics`. Every filter is kept in the URL, so a filtered view can be shared as a link.
+It lists Pro Tours, the World Championship, the Limited Championship, Regional Championships and the Magic Spotlight Series, plus the few online events that award invitations to them: Magic Online's MOCS (Champions Showcase) events, MTG Arena's Arena Championships and the Arena Limited Championship. Events can be filtered by type and location (region or country), searched by city, set, format or organizer, and added to a calendar one at a time or all together through the subscribable feed at `/calendar.ics`. Every filter is kept in the URL, so a filtered view can be shared as a link.
 
 ## Adding or fixing an event
 

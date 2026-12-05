@@ -101,7 +101,7 @@ test('a Spotlight gets its whole convention weekend', () => {
 
 test('an online event goes on with its platform and play days, and no city', () => {
   const records = [
-    ['type', 'mocs'], ['name', 'Champions Showcase: 2027 Season 2'], ['start', '2027-08-12'], ['end', '2027-08-15'],
+    ['type', 'mocs'], ['name', 'MOCS: 2027 Season 2'], ['start', '2027-08-12'], ['end', '2027-08-15'],
     ['days', '2027-08-12, 2027-08-15'], ['platform', 'MTGO'], ['formats', 'modern'],
   ].map(([field, value]) => ({ id: '2027-mocs-august', action: 'add', field, value, reason: '', evidence: '' }));
   const { data: out, applied, rejected } = applyChanges(data, toChanges(records));

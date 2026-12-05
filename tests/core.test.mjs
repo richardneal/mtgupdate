@@ -183,7 +183,7 @@ test('every Spotlight is listed by its Friday-to-Sunday convention weekend', () 
 
 // ---- Online events -------------------------------------------------------
 
-const SHOWCASE = { id: 'x', type: 'mocs', name: 'Champions Showcase', start: '2027-01-14', end: '2027-01-17',
+const SHOWCASE = { id: 'x', type: 'mocs', name: 'MOCS: 2026 Season 3', start: '2027-01-14', end: '2027-01-17',
   days: ['2027-01-14', '2027-01-17'], formats: ['vintage-cube', 'modern'], platform: 'mtgo' };
 
 test('an online event with separate play days', () => {
@@ -210,6 +210,8 @@ test('online events sort and search without a city', () => {
   assert.equal(hit('magic online'), 1);
   assert.equal(hit('online'), 1);
   assert.equal(hit('vintage cube'), 1);
+  assert.equal(hit('mocs'), 1);
+  assert.equal(hit('champions showcase'), 1);
   assert.equal(filterEvents([SHOWCASE], f({ types: ['online'], locs: ['JP'], past: true }), ctx).length, 1);
 });
 

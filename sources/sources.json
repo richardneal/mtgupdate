@@ -32,7 +32,7 @@
       "name": "Magic Online premier play schedule",
       "kind": "page",
       "url": "https://www.mtgo.com/premier-play",
-      "check": "The official schedule of Magic Online's premier events for the current and next MOCS season, typed by hand. We list only each season's Champions Showcase (type mocs, platform mtgo): an 8-player event whose top two are invited to the World Championship. Its 'Tournament & broadcast dates' are often two separate days, such as 'January 14 & 17, 2027': give those as days. Dates in the season tables leave out the year, and weekdays have been wrong, so trust the date over the weekday. Showcase Challenges, Showcase Qualifiers, Showcase Opens, RC Super Qualifiers and Last Chance events are not events we list. Its links.info is the source key 'mocs' (this page)."
+      "check": "The official schedule of Magic Online's premier events for the current and next MOCS season, typed by hand. We list only each season's Champions Showcase (type mocs, platform mtgo), named \"MOCS: <year> Season <n>\" after the season: an 8-player event whose top two are invited to the World Championship. Its 'Tournament & broadcast dates' are often two separate days, such as 'January 14 & 17, 2027': give those as days. Dates in the season tables leave out the year, and weekdays have been wrong, so trust the date over the weekday. Showcase Challenges, Showcase Qualifiers, Showcase Opens, RC Super Qualifiers and Last Chance events are not events we list. Its links.info is the source key 'mocs' (this page)."
     },
     {
       "id": "arena-qualifiers",

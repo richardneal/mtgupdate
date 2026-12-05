@@ -10,7 +10,8 @@ export const TYPES = {
   rc:        { label: 'Regional Championship', short: 'RC',       rank: 3 },
   spotlight: { label: 'Spotlight Series',     short: 'Spotlight', rank: 4 },
   // Online: the digital events that award Pro Tour, Worlds or Limited Championship invitations.
-  mocs:      { label: 'Champions Showcase',   short: 'MOCS',      rank: 5 },
+  // The Magic Online Champions Showcase, known by its initials; search finds it by its full name too.
+  mocs:      { label: 'MOCS',                 short: 'MOCS',      rank: 5, aka: 'Magic Online Champions Showcase' },
   ac:        { label: 'Arena Championship',   short: 'AC',        rank: 5 },
   alc:       { label: 'Arena Limited Championship', short: 'ALC', rank: 5 },
 };
@@ -261,7 +262,7 @@ export function searchText(event) {
   return [
     event.name, event.city, event.country && countryName(event.country), event.country, event.organizer,
     PLATFORMS[event.platform], event.platform && 'online',
-    event.venue, event.set, event.feeds, TYPES[event.type]?.label, TYPES[event.type]?.short,
+    event.venue, event.set, event.feeds, TYPES[event.type]?.label, TYPES[event.type]?.short, TYPES[event.type]?.aka,
     REGIONS[regionOf(event.country)], ...event.formats.map((f) => FORMATS[f]),
   ].filter(Boolean).join(' ').toLowerCase()
     .normalize('NFD').replace(/[\u0300-\u036f]/g, '');

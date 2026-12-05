@@ -6,7 +6,7 @@ import { validate, withinWeekend, weekendOf, placeLabel, FILTER_GROUPS } from '.
 // as it's announced.
 const REQUIRED_FOR_ADD = ['type', 'start', 'end'];
 const DEFAULT_NAMES = { pt: 'Pro Tour', worlds: 'World Championship', lc: 'Limited Championship', rc: 'Regional Championship', spotlight: 'Spotlight',
-  mocs: 'Champions Showcase', ac: 'Arena Championship', alc: 'Arena Limited Championship' };
+  mocs: 'MOCS', ac: 'Arena Championship', alc: 'Arena Limited Championship' };
 const EDITABLE = ['name', 'start', 'end', 'days', 'formats', 'set', 'city', 'country', 'lat', 'lng', 'platform',
   'organizer', 'venue', 'feeds', 'notes'];
 const isOnline = (type) => FILTER_GROUPS.online.types.includes(type);
