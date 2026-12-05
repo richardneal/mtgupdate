@@ -337,8 +337,9 @@ function renderCompactRow(e) {
   el('span', { class: 'c-name' }, e.name),
   el('span', { class: 'c-fmt' }, formatLabel(e)),
   el('span', { class: 'c-place' }, isOnline(e) ? PLATFORMS[e.platform] : cityKnown(e) ? e.city : 'Location TBD', ...(e.country ? [', ', el('span', { class: 'flag', 'aria-hidden': 'true' }, flag(e.country)), countryName(e.country)] : []),
-    // On phones the format rides on the place line; wider, it has a column of its own.
-    el('span', { class: 'c-place-fmt' }, ` · ${formatLabel(e)}`)),
+    // On phones the format rides on the place line; wider, it has a column of its own. So do
+    // separate play days, which the weekend heading alone would hide.
+    el('span', { class: 'c-place-fmt' }, ` · ${e.days ? `${eventDates(e)} · ` : ''}${formatLabel(e)}`)),
   el('span', { class: 'c-status countdown', 'data-text': countdown(e, today) }, countdown(e, today)));
   const li = el('li', { class: `crow t-${e.type} is-${s}`, id: e.id, 'data-row': true }, button, details);
   if (s === 'live') toggleRow(li, true);
