@@ -1,13 +1,15 @@
 // Applies proposed event changes to the schedule, one at a time, keeping only those that
 // leave the data valid. Used by scripts/update-events.mjs; tested in tests/merge.test.mjs.
-import { validate, withinWeekend, weekendOf } from '../../js/core.js';
+import { validate, withinWeekend, weekendOf, placeLabel, FILTER_GROUPS } from '../../js/core.js';
 
 // An event goes on the schedule as soon as its type and dates are known; the rest is filled in
 // as it's announced.
 const REQUIRED_FOR_ADD = ['type', 'start', 'end'];
-const DEFAULT_NAMES = { pt: 'Pro Tour', worlds: 'World Championship', lc: 'Limited Championship', rc: 'Regional Championship', spotlight: 'Spotlight' };
-const EDITABLE = ['name', 'start', 'end', 'formats', 'set', 'city', 'country', 'lat', 'lng',
+const DEFAULT_NAMES = { pt: 'Pro Tour', worlds: 'World Championship', lc: 'Limited Championship', rc: 'Regional Championship', spotlight: 'Spotlight',
+  mocs: 'Champions Showcase', ac: 'Arena Championship', alc: 'Arena Limited Championship' };
+const EDITABLE = ['name', 'start', 'end', 'days', 'formats', 'set', 'city', 'country', 'lat', 'lng', 'platform',
   'organizer', 'venue', 'feeds', 'notes'];
+const isOnline = (type) => FILTER_GROUPS.online.types.includes(type);
 
 const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
 const fold = (s) => String(s).normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
@@ -70,17 +72,20 @@ export function applyChanges(data, changes, { source } = {}) {
         rejected.push({ change, why: `new event is missing ${missing.join(', ')}` });
         continue;
       }
-      event = { id: change.id, type: fields.type, name: DEFAULT_NAMES[fields.type] || 'Event', formats: ['tbd'], city: 'TBD' };
+      // An online event has a platform in place of a city.
+      event = { id: change.id, type: fields.type, name: DEFAULT_NAMES[fields.type] || 'Event', formats: ['tbd'],
+        ...(isOnline(fields.type) ? {} : { city: 'TBD' }) };
       applyFields(event, fields);
       next.events.push(event);
-      diffs = [['added', null, `${event.name}, ${event.city}, ${event.start}–${event.end}`]];
+      diffs = [['added', null, `${event.name}, ${placeLabel(event)}, ${event.start}–${event.end}`]];
     }
 
     // Spotlights are listed by their convention weekend: Friday to Sunday.
     const weekend = event.type === 'spotlight' && weekendOf(event.start);
     if (weekend) { event.start = weekend.start; event.end = weekend.end; }
     const errors = validate(next).filter((e) => e.includes(`(${change.id})`) || !e.includes('('));
-    if (!withinWeekend(event)) errors.push(`${event.start}–${event.end} is not within one Friday–Sunday weekend`);
+    // Paper events run within a weekend; an online event keeps the days it's played.
+    if (!isOnline(event.type) && !withinWeekend(event)) errors.push(`${event.start}–${event.end} is not within one Friday–Sunday weekend`);
     if (errors.length) {
       rejected.push({ change, why: errors.join('; ') });
       continue;
@@ -106,6 +111,10 @@ export function toChanges(records) {
     const v = String(r.value ?? '').trim();
     if (r.field.startsWith('links.')) {
       c.fields.links = { ...c.fields.links, [r.field.slice(6)]: v };
+    } else if (r.field === 'days') {
+      c.fields.days = v.split(/[\s,]+/).filter(Boolean);
+    } else if (r.field === 'platform') {
+      c.fields.platform = v.toLowerCase();
     } else if (r.field === 'formats') {
       c.fields.formats = v.toLowerCase().split(/[\s,+]+/).map((f) => f.replace(/_/g, '-')).filter(Boolean);
     } else if (r.field === 'lat' || r.field === 'lng') {

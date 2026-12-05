@@ -90,9 +90,11 @@ function listMagicgg(html, base) {
   return out;
 }
 
+// Articles under the list's own path: /en/news/announcements/... or /en/news/mtg-arena/...
 function listWizards(html, base) {
   const out = [];
-  for (const m of html.matchAll(/href="(\/en\/news\/announcements\/[^"#?]+)"/g)) {
+  const path = new URL(base).pathname.replace(/\/$/, '').replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+  for (const m of html.matchAll(new RegExp(`href="(${path}/[^"#?]+)"`, 'g'))) {
     const slug = m[1].split('/').pop();
     out.push({ url: new URL(m[1], base).href, title: slug.replace(/-/g, ' '), date: '' });
   }
@@ -217,7 +219,7 @@ function makeClient() {
 // One flat record per field changed: a small schema the API compiles quickly. (A nested object
 // with every field optional was rejected as "Schema is too complex".) toChanges() groups the
 // records back into one change per event for applyChanges().
-const FIELDS = ['type', 'name', 'start', 'end', 'formats', 'set', 'city', 'country', 'lat', 'lng',
+const FIELDS = ['type', 'name', 'start', 'end', 'days', 'formats', 'set', 'city', 'country', 'lat', 'lng', 'platform',
   'organizer', 'venue', 'feeds', 'notes',
   'links.event', 'links.info', 'links.coverage', 'links.results', 'links.decklists', 'links.melee', 'links.stream'];
 const Output = z.object({
@@ -225,25 +227,26 @@ const Output = z.object({
     id: z.string().describe('An existing id for an update; a new lowercase-kebab id like 2027-spotlight-lille for an add'),
     action: z.enum(['add', 'update']),
     field: z.enum(FIELDS),
-    value: z.string().describe('The new value. Dates YYYY-MM-DD; formats comma-separated keys; lat and lng as decimal numbers; country an ISO 3166-1 alpha-2 code; links full https URLs; feeds the id of the event qualified for when the schedule lists it, else a short description'),
+    value: z.string().describe('The new value. Dates YYYY-MM-DD; days comma-separated dates; platform mtgo or arena; formats comma-separated keys; lat and lng as decimal numbers; country an ISO 3166-1 alpha-2 code; links full https URLs; feeds the id of the event qualified for when the schedule lists it, else a short description'),
     reason: z.string().describe('One sentence: what the source says that calls for this change'),
     evidence: z.string().describe('The words in the source that support it, quoted exactly, under 200 characters'),
   })),
 });
 
 
-const INSTRUCTIONS = `You keep the schedule for mtgupdate.com, a site listing large competitive paper Magic: The Gathering events. You are given the current schedule and one document: a news article or an event organizer's schedule page. Report what the document says that the schedule should add or change.
+const INSTRUCTIONS = `You keep the schedule for mtgupdate.com, a site listing large competitive Magic: The Gathering events: the big paper events, and the few online ones that award Pro Tour, World Championship or Limited Championship invitations. You are given the current schedule and one document: a news article or an event organizer's schedule page. Report what the document says that the schedule should add or change.
 
 Event types we list: ${Object.entries(TYPES).map(([k, t]) => `${k} (${t.label})`).join(', ')}. Formats: ${Object.keys(FORMATS).join(', ')}.
 
 Rules:
 - Only use facts the document states. Never guess dates, venues or cities. The schedule doesn't list prize pools; ignore them. If the document doesn't change anything we list, return no changes; most articles won't.
 - Report only facts that are new or different. If the schedule already says the same thing, even in other words ("Star City Games" and "SCG"), leave it alone: never reword, shorten or restyle existing text.
-- Only paper events of the types above. Not Magic Online or Arena events, not RCQs or store events, not other games.
+- Only events of the types above. Online, that means only the Magic Online Champions Showcase (mocs), Arena Championships (ac) and the Arena Limited Championship (alc): not Showcase Challenges, Showcase Qualifiers, Showcase Opens, Super Qualifiers, RC Qualifiers, Last Chance events, Qualifier Weekends, Qualifier Play-Ins, Arena Opens or Arena Direct. Not RCQs or store events, not other games.
+- An online event has a platform (mtgo for Magic Online, arena for MTG Arena) and no city, country, coordinates or venue. Use the dates the source gives (Wizards gives them in US Pacific time). When it's played on separate days, such as a Thursday and the Sunday after, give start and end as the first and last, and days as every day it's played. Use an id of the form <year>-<type>-<month>, by the month it starts.
 - Update an existing event (by its id) when the document gives better or newer facts for it: dates, venue, organizer, format, what it qualifies for, or links to its results, decklists, coverage or stream. Use the document's URL for the link when the document itself is that page (for example a decklists article is links.decklists). A melee.gg tournament page for the event (pairings, standings, decklists) is links.melee.
 - Once an event has finished, an article with its final standings, its winner or its Top 8 is links.results; prefer the final standings or the finals report over a Top 8 article, and magic.gg's or the organizer's own report over another site's. Coverage that follows the event day by day is links.coverage: a later day's coverage replaces an earlier day's.
 - Add any Regional Championship, Spotlight, Pro Tour, World Championship or Limited Championship we don't list as soon as the document gives its dates, even if other details aren't announced yet. Give what the document states and leave out the rest (formats "tbd" when the format isn't known); the schedule shows the gaps as TBD and later documents fill them in. When the city is known, give its ISO country code and lat and lng. Use an id of the form <year>-<type>-<city>, or <year>-<type>-<month> when the city isn't known yet.
-- Events run Friday to Sunday, or Saturday and Sunday. List a Spotlight by its convention weekend, Friday to Sunday, even when its main event is only Saturday and Sunday. For other events, use the dates the source gives; a convention's Friday-to-Sunday dates are right for an event held at it unless the source says the event runs fewer days.
+- Paper events run Friday to Sunday, or Saturday and Sunday. List a Spotlight by its convention weekend, Friday to Sunday, even when its main event is only Saturday and Sunday. For other events, use the dates the source gives; a convention's Friday-to-Sunday dates are right for an event held at it unless the source says the event runs fewer days.
 - An organizer's own schedule page is the most reliable source for its events' dates and venues. Write a venue at a convention as "<Convention name>, <venue name>", e.g. "SCG CON Richmond, Greater Richmond Convention Center".
 - Keep names in the schedule's style ("Spotlight: <set>", "Regional Championship", "Pro Tour <name>"). Use American spelling and plain words.
 - Today is ${today}. Past events can still get results, decklist and coverage links.`;
@@ -296,7 +299,7 @@ const MELEE_EVERY_DAYS = 3;    // don't search the same event again sooner than 
 
 export function meleeCandidates(data, seen) {
   return data.events
-    .filter((e) => !e.links?.melee)
+    .filter((e) => !e.platform && !e.links?.melee) // Online events aren't run on Melee.
     .filter((e) => daysBetween(today, e.start) <= MELEE_AHEAD_DAYS && daysBetween(e.end, today) <= MELEE_BEHIND_DAYS)
     .filter((e) => !seen.melee?.[e.id] || daysBetween(seen.melee[e.id], today) >= MELEE_EVERY_DAYS)
     .sort((a, b) => a.start.localeCompare(b.start))

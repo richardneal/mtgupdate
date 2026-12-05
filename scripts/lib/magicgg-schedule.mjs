@@ -159,12 +159,16 @@ export function scheduleEntries(html) {
   return [...found.values()].sort((a, b) => a.start.localeCompare(b.start) || a.id.localeCompare(b.id));
 }
 
-// Entries worth a look: paper events of the kinds the source matches, not long past. The
-// source's `match` and `exclude` regexes are tested against "<type> | <title>".
+// The online events we list (Champions Showcases, Arena Championships, the Arena Limited
+// Championship), by their titles: the calendar's other digital entries aren't events we list.
+const ONLINE_LISTED = /\b(champions showcase|arena (limited )?championship)\b/i;
+
+// Entries worth a look: paper events of the kinds the source matches, and the online events we
+// list, not long past. The source's `match` and `exclude` regexes are tested against "<type> | <title>".
 export function scheduleCandidates(entries, { match, exclude } = {}, today) {
   return entries.filter((e) => {
     const hay = `${e.type} | ${e.title}`;
-    return e.platform === 'Tabletop'
+    return (e.platform === 'Tabletop' || ONLINE_LISTED.test(e.title))
       && daysBetween(e.end.slice(0, 10), today) <= SCHEDULE_BEHIND_DAYS
       && (!match || new RegExp(match, 'i').test(hay))
       && !(exclude && new RegExp(exclude, 'i').test(hay));

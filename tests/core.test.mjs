@@ -4,6 +4,7 @@ import { readFileSync } from 'node:fs';
 import {
   validate, filterEvents, filtersFromParams, filtersToParams, status, countdown,
   dateRange, weekdayRange, toICS, feedsTarget, venuePlace, mapsUrl, regionOf, flag, EMPTY_FILTERS, weekendOf, isWeekend, withinWeekend,
+  eventDates, eventWeekdays, playDays, placeLabel, sortEvents,
 } from '../js/core.js';
 
 const data = JSON.parse(readFileSync(new URL('../data/events.json', import.meta.url), 'utf8'));
@@ -58,9 +59,11 @@ test('filter by type: Pro Tours, Worlds and the Limited Championship are one cho
 });
 
 test('filter by region and by country', () => {
+  // Online events are open anywhere, so they stay in.
   const eu = filterEvents(data.events, f({ locs: ['europe'] }), ctx);
-  assert.ok(eu.length && eu.every((e) => regionOf(e.country) === 'europe'));
-  const jp = filterEvents(data.events, f({ locs: ['JP'], past: true }), ctx);
+  assert.ok(eu.length && eu.every((e) => e.platform || regionOf(e.country) === 'europe'));
+  assert.ok(eu.some((e) => e.platform));
+  const jp = filterEvents(data.events, f({ locs: ['JP'], past: true }), ctx).filter((e) => !e.platform);
   assert.deepEqual([...new Set(jp.map((e) => e.city))].sort(), ['Aichi', 'Shizuoka', 'Tokyo', 'Yokohama']);
 });
 
@@ -84,7 +87,8 @@ test('calendar feed is valid iCalendar', () => {
   const ics = toICS(data, data.events);
   assert.ok(ics.startsWith('BEGIN:VCALENDAR\r\n'));
   assert.ok(ics.endsWith('END:VCALENDAR\r\n'));
-  assert.equal(ics.match(/BEGIN:VEVENT/g).length, data.events.length);
+  // One entry per event, or per play day for an event with separate days.
+  assert.equal(ics.match(/BEGIN:VEVENT/g).length, data.events.reduce((n, e) => n + (e.days?.length || 1), 0));
   for (const line of ics.split('\r\n')) {
     assert.ok(new TextEncoder().encode(line).length <= 75, `line too long: ${line}`);
   }
@@ -97,8 +101,8 @@ test('flags', () => {
   assert.equal(flag('x'), '');
 });
 
-test('every event falls within one Friday-to-Sunday weekend', () => {
-  const off = data.events.filter((e) => !withinWeekend(e)).map((e) => `${e.id} ${e.start}–${e.end}`);
+test('every paper event falls within one Friday-to-Sunday weekend', () => {
+  const off = data.events.filter((e) => !e.platform && !withinWeekend(e)).map((e) => `${e.id} ${e.start}–${e.end}`);
   assert.deepEqual(off, []);
 });
 
@@ -141,11 +145,11 @@ test('several choices in one filter match any of them', () => {
   const both = filterEvents(data.events, f({ formats: ['pioneer', 'modern'], past: true }), ctx);
   assert.ok(both.length && both.every((e) => e.formats.some((x) => x === 'pioneer' || x === 'modern')));
   assert.ok(both.some((e) => e.formats.includes('pioneer')) && both.some((e) => e.formats.includes('modern')));
-  const places = filterEvents(data.events, f({ locs: ['JP', 'oceania'], past: true }), ctx);
+  const places = filterEvents(data.events, f({ locs: ['JP', 'oceania'], past: true }), ctx).filter((e) => !e.platform);
   assert.deepEqual([...new Set(places.map((e) => e.country))].sort(), ['AU', 'JP']);
   // Across filters, every one must match.
   const usPioneer = filterEvents(data.events, f({ formats: ['pioneer'], locs: ['US'] }), ctx);
-  assert.ok(usPioneer.length && usPioneer.every((e) => e.country === 'US' && e.formats.includes('pioneer')));
+  assert.ok(usPioneer.length && usPioneer.every((e) => (e.platform || e.country === 'US') && e.formats.includes('pioneer')));
 });
 
 test('location can apply to Regional Championships only', () => {
@@ -175,4 +179,48 @@ test('organizer sites are https', () => {
 test('every Spotlight is listed by its Friday-to-Sunday convention weekend', () => {
   const off = data.events.filter((e) => e.type === 'spotlight' && !isWeekend(e)).map((e) => `${e.id} ${e.start}–${e.end}`);
   assert.deepEqual(off, []);
+});
+
+// ---- Online events -------------------------------------------------------
+
+const SHOWCASE = { id: 'x', type: 'mocs', name: 'Champions Showcase', start: '2027-01-14', end: '2027-01-17',
+  days: ['2027-01-14', '2027-01-17'], formats: ['vintage-cube', 'modern'], platform: 'mtgo' };
+
+test('an online event with separate play days', () => {
+  assert.deepEqual(playDays(SHOWCASE), ['2027-01-14', '2027-01-17']);
+  assert.deepEqual(playDays({ start: '2027-01-08', end: '2027-01-10' }), ['2027-01-08', '2027-01-09', '2027-01-10']);
+  assert.equal(eventDates(SHOWCASE), 'Jan 14 & 17');
+  assert.equal(eventDates({ ...SHOWCASE, start: '2027-04-29', end: '2027-05-02', days: ['2027-04-29', '2027-05-02'] }), 'Apr 29 & May 2');
+  assert.equal(eventWeekdays(SHOWCASE), 'Thu & Sun');
+  assert.equal(eventWeekdays({ start: '2027-01-08', end: '2027-01-10' }), 'Fri–Sun');
+  assert.equal(countdown(SHOWCASE, '2027-01-14'), 'Day 1 of 2');
+  assert.equal(countdown(SHOWCASE, '2027-01-15'), 'Resumes Sun');
+  assert.equal(countdown(SHOWCASE, '2027-01-17'), 'Day 2 of 2');
+  assert.equal(placeLabel(SHOWCASE), 'Magic Online');
+  const ics = toICS({ updated: '2026-12-04', events: [SHOWCASE] }, [SHOWCASE]);
+  assert.match(ics, /UID:x-day1@mtgupdate.com\r\nDTSTAMP:\d+T\d+Z\r\nDTSTART;VALUE=DATE:20270114\r\nDTEND;VALUE=DATE:20270115/);
+  assert.match(ics, /UID:x-day2@mtgupdate.com\r\nDTSTAMP:\d+T\d+Z\r\nDTSTART;VALUE=DATE:20270117\r\nDTEND;VALUE=DATE:20270118/);
+  assert.match(ics, /LOCATION:Magic Online/);
+});
+
+test('online events sort and search without a city', () => {
+  const rc = { id: 'r', type: 'rc', name: 'RC', start: '2027-01-14', end: '2027-01-14', formats: ['modern'], city: 'Lille', country: 'FR' };
+  assert.deepEqual(sortEvents([SHOWCASE, rc]).map((e) => e.id), ['r', 'x']);
+  const hit = (q) => filterEvents([SHOWCASE], f({ q, past: true }), ctx).length;
+  assert.equal(hit('magic online'), 1);
+  assert.equal(hit('online'), 1);
+  assert.equal(hit('vintage cube'), 1);
+  assert.equal(filterEvents([SHOWCASE], f({ types: ['online'], locs: ['JP'], past: true }), ctx).length, 1);
+});
+
+test('validate checks online events', () => {
+  const v = (e) => validate({ updated: '2026-12-04', events: [{ ...SHOWCASE, ...e }] });
+  assert.deepEqual(v({}), []);
+  assert.ok(v({ platform: undefined }).some((m) => m.includes('needs a platform')));
+  assert.ok(v({ platform: 'steam' }).some((m) => m.includes('needs a platform')));
+  assert.ok(v({ city: 'Seattle' }).some((m) => m.includes('has no city')));
+  assert.ok(v({ days: ['2027-01-17', '2027-01-14'] }).some((m) => m.includes('in order')));
+  assert.ok(v({ days: ['2027-01-15', '2027-01-17'] }).some((m) => m.includes('from start to end')));
+  const paper = validate({ updated: '2026-12-04', events: [{ id: 'p', type: 'rc', name: 'RC', start: '2027-01-08', end: '2027-01-10', formats: ['modern'], city: 'Lille', platform: 'mtgo' }] });
+  assert.ok(paper.some((m) => m.includes('only online events')));
 });
