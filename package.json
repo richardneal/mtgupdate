@@ -1,7 +1,7 @@
 {
   "name": "mtgupdate",
   "private": true,
-  "description": "Schedule of large competitive paper Magic: The Gathering events",
+  "description": "Schedule of large competitive Magic: The Gathering events",
   "type": "module",
   "scripts": {
     "build": "node scripts/build.mjs",
