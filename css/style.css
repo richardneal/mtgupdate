@@ -382,8 +382,9 @@ svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width:
 .month.with-rcq.rcq-tall { min-height: 150px; }
 .with-rcq .weekend { position: relative; }
 .weekend.rcq::before {
-  content: ""; position: absolute; left: -20px; top: 0; bottom: 0; width: 4px; background: var(--rc);
+  content: ""; position: absolute; left: -20px; top: -1px; bottom: 0; width: 4px; background: var(--rc);
 }
+/* (-1px: across the rule between weekends, so the bar runs unbroken.) */
 .weekend.rcq-first::before { top: 14px; border-top-left-radius: 2px; border-top-right-radius: 2px; }
 .weekend.rcq-first::after {
   content: ""; position: absolute; left: -24px; top: 10px; width: 12px; height: 12px; border-radius: 50%; background: var(--rc);
@@ -428,7 +429,7 @@ svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width:
   /* No month column: the bar moves into the left margin, the labels into the weekend. */
   .month.with-rcq h2 { margin-right: 0; padding-bottom: 2px; background: none; }
   .month.with-rcq.rcq-tall { min-height: 0; }
-  .weekend.rcq::before, .weekend.rcq-bridge::before { left: -11px; width: 3px; top: 0; }
+  .weekend.rcq::before, .weekend.rcq-bridge::before { left: -11px; width: 3px; top: -1px; }
   .weekend.rcq-first::before { top: 12px; }
   .weekend.rcq-last::before { bottom: 30px; }
   .weekend.rcq-first::after { display: none; }
