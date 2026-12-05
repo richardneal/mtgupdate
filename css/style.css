@@ -347,7 +347,7 @@ svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width:
 .weekend + .weekend { border-top: 1px solid var(--rule); }
 .wk { margin: 0; padding: 12px 0 4px; color: var(--muted); font: 600 17px/1.2 var(--display); letter-spacing: 0.01em; }
 .crow-main {
-  display: grid; grid-template-columns: 58px minmax(0, 1fr) 140px 200px 120px; gap: 14px; align-items: baseline;
+  display: grid; grid-template-columns: 58px minmax(0, 1fr) 200px 140px; gap: 14px; align-items: baseline;
   width: 100%; margin: 0 -8px; padding: 6px 8px; box-sizing: content-box;
   border: 0; border-radius: 6px; background: none; color: var(--ink); font: inherit; text-align: left; cursor: pointer;
 }
@@ -359,6 +359,12 @@ svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width:
 .c-place .flag { margin-right: 4px; }
 .c-place-fmt { display: none; }
 .c-status { text-align: right; font-size: 13.5px; font-weight: 600; font-variant-numeric: tabular-nums; white-space: nowrap; }
+/* No countdown on a row: the weekend heading above already says when. A live event keeps its
+   status ("Day 2 of 3", "Live now"), which matters more, in the format's place; its card,
+   open underneath, still has the format. */
+.c-place { grid-column: 3; }
+.c-fmt, .c-status { grid-column: 4; grid-row: 1; text-align: right; }
+.crow:not(.is-live) .c-status, .crow.is-live .c-fmt { display: none; }
 .crow.is-live .crow-main { background: color-mix(in srgb, var(--accent) var(--tint-mix), var(--paper)); }
 /* Open, a live row and its card are one block: the row takes the card's width and they share
    its rounded corners, top and bottom. */
@@ -397,14 +403,6 @@ svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width:
   .side { grid-column: 2 / -1; flex-direction: row; align-items: baseline; padding-top: 0; text-align: left; }
 }
 
-/* No room for a format column of its own, so the format takes the countdown's place: the
-   weekend heading above already says when. A live event keeps its status, which matters more. */
-@media (640px < width <= 960px) {
-  .c-place { grid-column: 3; }
-  .c-fmt, .c-status { grid-column: 4; grid-row: 1; text-align: right; }
-  .crow:not(.is-live) .c-status, .crow.is-live .c-fmt { display: none; }
-}
-
 @media (max-width: 640px) {
   .top-inner { padding-top: 16px; }
   .tagline { display: none; }
@@ -428,6 +426,7 @@ svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width:
   .crow-main { grid-template-columns: minmax(0, 1fr) auto; gap: 0 10px; }
   .c-days { display: none; }
   .c-name { grid-column: 1; }
+  .crow:not(.is-live) .c-name { grid-column: 1 / -1; }
   .c-status { grid-column: 2; grid-row: 1; }
   .c-place { grid-column: 1 / -1; color: var(--muted); font-size: 13.5px; }
   .c-fmt { display: none; }
