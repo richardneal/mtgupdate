@@ -20,6 +20,42 @@
     "Devir Brasil": "https://devir.com.br/",
     "Necrotower": "https://necrotower.com/"
   },
+  "rcqSeasons": [
+    {
+      "start": "2026-08-15",
+      "end": "2026-11-29",
+      "formats": [
+        "standard",
+        "limited"
+      ],
+      "info": "rcRound1"
+    },
+    {
+      "start": "2026-12-11",
+      "end": "2027-03-07",
+      "formats": [
+        "standard",
+        "limited"
+      ],
+      "info": "rcRound2"
+    },
+    {
+      "start": "2027-04-10",
+      "end": "2027-06-27",
+      "formats": [
+        "modern"
+      ],
+      "info": "comp2027"
+    },
+    {
+      "start": "2027-07-03",
+      "end": "2027-09-26",
+      "formats": [
+        "pioneer"
+      ],
+      "info": "comp2027"
+    }
+  ],
   "events": [
     {
       "id": "2026-rc-baltimore",
