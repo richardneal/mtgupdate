@@ -24,6 +24,7 @@ import { oidcFederationProvider } from '@anthropic-ai/sdk/lib/credentials/oidc-f
 import { z } from 'zod';
 import { TYPES, FORMATS, todayISO, daysBetween, countryName } from '../js/core.js';
 import { applyChanges, toChanges } from './lib/merge.mjs';
+import { scheduleEntries, scheduleCandidates, scheduleChanges, scheduleText, entryFields, SCHEDULE_BEHIND_DAYS } from './lib/magicgg-schedule.mjs';
 
 const root = fileURLToPath(new URL('..', import.meta.url));
 const paths = {
@@ -134,6 +135,18 @@ async function collect(sources, seen) {
         }
         continue;
       }
+      if (source.kind === 'magicgg-schedule') {
+        const entries = scheduleCandidates(scheduleEntries(await get(source.url)), source, today);
+        const changes = ONLY === source.url ? entries.map((entry) => ({ entry, status: 'new' })) : scheduleChanges(entries, seen.schedule);
+        if (changes.length) {
+          const counts = ['new', 'changed'].map((s) => [s, changes.filter((c) => c.status === s).length]).filter(([, n]) => n);
+          docs.push({
+            source, url: source.url, text: scheduleText(changes), scheduleEntries: changes.map((c) => c.entry),
+            title: `${source.name}: ${counts.map(([s, n]) => `${n} ${s}`).join(', ')} ${changes.length === 1 ? 'entry' : 'entries'}`,
+          });
+        }
+        continue;
+      }
       const raw = await get(source.url);
       const items = source.kind === 'magicgg-news' ? listMagicgg(raw, source.url)
         : source.kind === 'wizards-news' ? listWizards(raw, source.url)
@@ -153,12 +166,13 @@ async function collect(sources, seen) {
     docs.push({ source: { id: 'manual', name: 'Requested page', check: 'A page someone asked the workflow to read.' }, url: ONLY, title: ONLY });
   }
   if (ONLY) return docs.filter((d) => d.url === ONLY);
-  // Organizer pages first: they are the most reliable source, and the per-run limit must not
-  // crowd them out. Then articles oldest first, so a later article (Top 8 after Day Two, say)
-  // has the last word.
+  // Organizer pages and magic.gg's schedule first: they are the most reliable sources, and the
+  // per-run limit must not crowd them out. Then articles oldest first, so a later article (Top 8
+  // after Day Two, say) has the last word.
   const when = (d) => { const t = Date.parse(d.date || ''); return Number.isNaN(t) ? 0 : t; };
-  const articles = docs.filter((d) => !d.pageHash).sort((a, b) => when(a) - when(b));
-  return [...docs.filter((d) => d.pageHash), ...articles];
+  const isList = (d) => d.pageHash || d.scheduleEntries;
+  const articles = docs.filter((d) => !isList(d)).sort((a, b) => when(a) - when(b));
+  return [...docs.filter(isList), ...articles];
 }
 
 // ---- Asking Claude ---------------------------------------------------------
@@ -386,7 +400,14 @@ async function main() {
 
   const markSeen = (doc) => {
     if (doc.pageHash) seen.pages[doc.url] = { hash: doc.pageHash, checked: today };
-    else if (doc.source.kind !== undefined) seen.articles[doc.url] = today;
+    else if (doc.scheduleEntries) {
+      seen.schedule ||= {};
+      for (const e of doc.scheduleEntries) seen.schedule[e.id] = { fields: entryFields(e), checked: today };
+      // Entries long past are never read again, so forget them.
+      for (const [id, { fields }] of Object.entries(seen.schedule)) {
+        if (daysBetween(fields.end.slice(0, 10), today) > 2 * SCHEDULE_BEHIND_DAYS) delete seen.schedule[id];
+      }
+    } else if (doc.source.kind !== undefined) seen.articles[doc.url] = today;
   };
 
   if (DRY) return;
