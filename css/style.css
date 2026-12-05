@@ -426,8 +426,10 @@ svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width:
   .crow-main { grid-template-columns: minmax(0, 1fr) auto; gap: 0 10px; }
   .c-days { display: none; }
   .c-name { grid-column: 1; }
-  .crow:not(.is-live) .c-name { grid-column: 1 / -1; }
+  .crow.is-upcoming .c-name { grid-column: 1 / -1; }
   .c-status { grid-column: 2; grid-row: 1; }
+  /* The format rides on the place line here, so "Completed" has the corner to itself. */
+  .crow.is-past .c-status { display: block; }
   .c-place { grid-column: 1 / -1; color: var(--muted); font-size: 13.5px; }
   .c-fmt { display: none; }
   .c-place-fmt { display: inline; }
@@ -436,4 +438,6 @@ svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width:
   .where { flex-direction: row; flex-wrap: wrap; gap: 0 6px; padding-top: 4px; }
   .where .country::before { content: ", "; margin-left: -6px; }
   .side { grid-column: 2; flex-direction: row; align-items: baseline; padding-top: 4px; }
+  /* "in 5 weeks" adds little under the date block; live and completed events keep their status. */
+  .event.is-upcoming .side { display: none; }
 }
