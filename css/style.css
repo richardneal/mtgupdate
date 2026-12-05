@@ -18,6 +18,10 @@
   --rc: #2f8a3a;
   --pt: #2366c4;
   --tint-mix: 9%;
+  /* How far a live event's tint reaches past the text column: 14px where the page has margin to
+     spare, easing to 8px once the margin is just the 16px gutter (the content is 1080px wide),
+     so the tint never runs up to the window edge. */
+  --live-bleed: clamp(8px, (100vw - 1080px) / 2 + 8px, 14px);
 
   --display: "Barlow Condensed", "Arial Narrow", ui-sans-serif, sans-serif;
   --text: "Barlow", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
@@ -292,7 +296,7 @@ svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width:
 
 /* Live: the row lights up in its own color. */
 .event.is-live {
-  margin: 0 -14px; padding-left: 14px; padding-right: 14px;
+  margin: 0 calc(-1 * var(--live-bleed)); padding-left: var(--live-bleed); padding-right: var(--live-bleed);
   border-top-color: transparent; border-radius: 10px;
   background: color-mix(in srgb, var(--accent) var(--tint-mix), var(--paper));
 }
@@ -358,8 +362,11 @@ svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width:
 .crow.is-live .crow-main { background: color-mix(in srgb, var(--accent) var(--tint-mix), var(--paper)); }
 /* Open, a live row and its card are one block: the row takes the card's width and they share
    its rounded corners, top and bottom. */
-.crow.is-live .crow-main[aria-expanded="true"] { margin: 0 -14px; padding: 6px 14px; border-radius: 10px 10px 0 0; }
+.crow.is-live .crow-main[aria-expanded="true"] {
+  margin: 0 calc(-1 * var(--live-bleed)); padding: 6px var(--live-bleed); border-radius: 10px 10px 0 0;
+}
 .crow-details .event.is-live { border-radius: 0 0 10px 10px; }
+.weekend li.crow.is-live:first-child { margin-top: 4px; }
 .crow.is-live .c-status { color: var(--accent); }
 .crow.is-past .c-name, .crow.is-past .c-place { color: var(--muted); }
 .crow.is-past .c-status { color: var(--faint); font-weight: 400; }
@@ -383,6 +390,8 @@ svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width:
   .month { display: block; }
   .month h2 { position: static; flex-direction: row; align-items: baseline; gap: 8px; padding: 10px 0 2px; }
   .month h2 .y { margin: 0; }
+  /* With the month heading stacked on top, a live event leading the month needs a gap under it. */
+  .month > ol > .event.is-live:first-child { margin-top: 8px; }
   .event { grid-template-columns: 96px minmax(0, 1fr) 170px; }
   .crow-main { grid-template-columns: 58px minmax(0, 1fr) 170px 125px; }
   .side { grid-column: 2 / -1; flex-direction: row; align-items: baseline; padding-top: 0; text-align: left; }
@@ -423,8 +432,6 @@ svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width:
   .c-place { grid-column: 1 / -1; color: var(--muted); font-size: 13.5px; }
   .c-fmt { display: none; }
   .c-place-fmt { display: inline; }
-  .event.is-live { margin: 0 -10px; padding-left: 10px; padding-right: 10px; }
-  .crow.is-live .crow-main[aria-expanded="true"] { margin: 0 -10px; padding: 6px 10px; }
   .days { font-size: 30px; white-space: nowrap; }
   .when { grid-row: span 3; }
   .where { flex-direction: row; flex-wrap: wrap; gap: 0 6px; padding-top: 4px; }
