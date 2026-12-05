@@ -69,7 +69,7 @@ const html = `<!doctype html>
   footer b { color: #e8ebf1; font-weight: 600; }
 </style></head>
 <body>
-  <header><span class="brand"><b>mtg</b>update</span><span class="tag">Upcoming paper Magic events</span></header>
+  <header><span class="brand"><b>mtg</b>update</span><span class="tag">Upcoming competitive Magic events</span></header>
   <ol>${rows}</ol>
   <footer><span>Pro Tours, Worlds, Regional Championships and Spotlights</span><b>mtgupdate.com</b></footer>
 </body></html>`;
