@@ -348,7 +348,9 @@ svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width:
 .wk { margin: 0; padding: 12px 0 4px; color: var(--muted); font: 600 17px/1.2 var(--display); letter-spacing: 0.01em; }
 .crow-main {
   display: grid; grid-template-columns: 58px minmax(0, 1fr) 200px 140px; gap: 14px; align-items: baseline;
-  width: 100%; margin: 0 -8px; padding: 6px 8px; box-sizing: content-box;
+  /* 1px more below than above: the smaller columns' caps sit on the name's baseline but stop
+     short of its cap height, so even padding leaves the row's text reading low. */
+  width: 100%; margin: 0 -8px; padding: 5px 8px 7px; box-sizing: content-box;
   border: 0; border-radius: 6px; background: none; color: var(--ink); font: inherit; text-align: left; cursor: pointer;
 }
 .crow-main:hover { background: var(--raise); }
@@ -369,7 +371,7 @@ svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width:
 /* Open, a live row and its details are one block: the row takes the full tinted width and they
    share its rounded corners, top and bottom. */
 .crow.is-live .crow-main[aria-expanded="true"] {
-  margin: 0 calc(-1 * var(--live-bleed)); padding: 6px var(--live-bleed); border-radius: 10px 10px 0 0;
+  margin: 0 calc(-1 * var(--live-bleed)); padding: 5px var(--live-bleed) 7px; border-radius: 10px 10px 0 0;
 }
 .crow.is-live .crow-details {
   margin: 0 calc(-1 * var(--live-bleed)) 8px; padding-left: calc(var(--live-bleed) + 72px); padding-right: var(--live-bleed);
@@ -432,6 +434,8 @@ svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width:
   .search { order: 3; width: auto; flex: 1 1 100%; }
   .event { grid-template-columns: 78px minmax(0, 1fr); gap: 4px 12px; padding: 14px 0; }
   .crow-main { grid-template-columns: minmax(0, 1fr) auto; gap: 0 10px; }
+  /* Two lines here, the bigger name on top: even padding already sits centered. */
+  .crow-main, .crow.is-live .crow-main[aria-expanded="true"] { padding-top: 6px; padding-bottom: 6px; }
   .c-days { display: none; }
   .c-name { grid-column: 1; }
   .crow.is-upcoming .c-name { grid-column: 1 / -1; }
