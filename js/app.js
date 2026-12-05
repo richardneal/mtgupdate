@@ -237,8 +237,7 @@ function showLiveStreams() {
     a.classList.toggle('live', up);
     a.textContent = up ? 'Watch live' : 'Stream';
     // "Day 2 of 3" becomes "Live now, day 2 of 3" only while the broadcast is on. In the compact
-    // view the one-line row the card opens from says just "Live now": its narrow status column
-    // can't hold more, and the card underneath has the day.
+    // view the row says just "Live now": its narrow status column can't hold more.
     for (const row of [a.closest('.event'), a.closest('.crow')]) {
       const status = row?.querySelector('.countdown');
       if (!status) continue;
@@ -275,9 +274,9 @@ function dayBlock(e) {
       : weekdayRange(e.start, e.end)));
 }
 
-function renderEvent(e, { row = true } = {}) {
-  const s = status(e, today);
-  const meta = [
+// The lines under an event's name: who runs it, where exactly, what it qualifies for.
+function eventMeta(e) {
+  return [
     e.organizer && (data.organizers?.[e.organizer]
       ? ['Hosted by ', el('a', { class: 'org', href: data.organizers[e.organizer], target: '_blank', rel: 'noopener' }, e.organizer)]
       : `Hosted by ${e.organizer}`),
@@ -293,7 +292,11 @@ function renderEvent(e, { row = true } = {}) {
     })(),
     e.notes && !e.venue ? e.notes : null,
   ].filter(Boolean);
+}
 
+function renderEvent(e, { row = true } = {}) {
+  const s = status(e, today);
+  const meta = eventMeta(e);
   return el('li', { class: `event t-${e.type} is-${s}`, id: row ? e.id : null, 'data-row': row || null },
     dayBlock(e),
     el('div', { class: 'what' },
@@ -337,13 +340,31 @@ function renderCompactRow(e) {
   return li;
 }
 
+// What an open row adds: only what its one line doesn't already say. The dates, name, format,
+// place and countdown are all in the row above, so the details are just the hosts, venue,
+// qualification and links. Without a venue to carry the map link, the links get one.
+function renderDetails(e) {
+  const s = status(e, today);
+  const meta = eventMeta(e);
+  const actions = eventLinks(e, s);
+  if (!venuePlace(e) && mapsUrl(e)) {
+    actions.unshift(el('a', { class: 'act', href: mapsUrl(e), target: '_blank', rel: 'noopener' }, 'Map'));
+  }
+  return [
+    // Shown only for a live row above phone width, where the row gives its format's place to its status.
+    el('p', { class: 'd-fmt fmt' }, formatLabel(e)),
+    meta.length ? el('p', { class: 'meta' }, meta.map((m) => el('span', {}, m))) : null,
+    el('p', { class: 'actions' }, actions),
+  ].filter(Boolean);
+}
+
 function toggleRow(li, open) {
   const button = li.querySelector('.crow-main');
   const details = li.querySelector('.crow-details');
   const show = open ?? details.hidden;
   if (show && !details.childElementCount) {
     const e = data.events.find((x) => x.id === li.id);
-    details.append(el('ul', {}, renderEvent(e, { row: false })));
+    details.append(...renderDetails(e));
     showLiveStreams();
   }
   details.hidden = !show;

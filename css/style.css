@@ -360,24 +360,32 @@ svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width:
 .c-place-fmt { display: none; }
 .c-status { text-align: right; font-size: 13.5px; font-weight: 600; font-variant-numeric: tabular-nums; white-space: nowrap; }
 /* No countdown on a row: the weekend heading above already says when. A live event keeps its
-   status ("Day 2 of 3", "Live now"), which matters more, in the format's place; its card,
-   open underneath, still has the format. */
+   status ("Day 2 of 3", "Live now"), which matters more, in the format's place; its details,
+   open underneath, still have the format. */
 .c-place { grid-column: 3; }
 .c-fmt, .c-status { grid-column: 4; grid-row: 1; text-align: right; }
 .crow:not(.is-live) .c-status, .crow.is-live .c-fmt { display: none; }
 .crow.is-live .crow-main { background: color-mix(in srgb, var(--accent) var(--tint-mix), var(--paper)); }
-/* Open, a live row and its card are one block: the row takes the card's width and they share
-   its rounded corners, top and bottom. */
+/* Open, a live row and its details are one block: the row takes the full tinted width and they
+   share its rounded corners, top and bottom. */
 .crow.is-live .crow-main[aria-expanded="true"] {
   margin: 0 calc(-1 * var(--live-bleed)); padding: 6px var(--live-bleed); border-radius: 10px 10px 0 0;
 }
-.crow-details .event.is-live { border-radius: 0 0 10px 10px; }
+.crow.is-live .crow-details {
+  margin: 0 calc(-1 * var(--live-bleed)) 8px; padding-left: calc(var(--live-bleed) + 72px); padding-right: var(--live-bleed);
+  border-radius: 0 0 10px 10px;
+  background: color-mix(in srgb, var(--accent) var(--tint-mix), var(--paper));
+}
 .weekend li.crow.is-live:first-child { margin-top: 4px; }
 .crow.is-live .c-status { color: var(--accent); }
 .crow.is-past .c-name, .crow.is-past .c-place { color: var(--muted); }
 .crow.is-past .c-status { color: var(--faint); font-weight: 400; }
-.crow-details ul { list-style: none; margin: 0 0 8px; padding: 0; }
-.crow-details .event { border-top: 1px dashed var(--rule-strong); }
+/* The details sit under the name, past the days column (58px + its 14px gap). */
+.crow-details { margin-bottom: 8px; padding: 0 0 12px 72px; }
+.crow-details .meta { margin-top: 0; }
+.crow-details .actions { margin-top: 6px; }
+.d-fmt { display: none; }
+.crow.is-live .d-fmt { display: block; }
 .crow.is-target .crow-main { animation: target 2.4s ease-out; }
 
 /* ---- Footer ---- */
@@ -433,6 +441,10 @@ svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width:
   .c-place { grid-column: 1 / -1; color: var(--muted); font-size: 13.5px; }
   .c-fmt { display: none; }
   .c-place-fmt { display: inline; }
+  .crow.is-live .d-fmt { display: none; }
+  /* No days column to clear on phones. */
+  .crow-details { padding-left: 0; }
+  .crow.is-live .crow-details { padding-left: var(--live-bleed); }
   .days { font-size: 30px; white-space: nowrap; }
   .when { grid-row: span 3; }
   .where { flex-direction: row; flex-wrap: wrap; gap: 0 6px; padding-top: 4px; }
