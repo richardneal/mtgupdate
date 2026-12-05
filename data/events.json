@@ -517,7 +517,8 @@
       "venue": "MagicCon: Detroit",
       "notes": "Nauctis Draft and Modern.",
       "links": {
-        "info": "magiccon2027"
+        "info": "magiccon2027",
+        "event": "https://magic.gg/events/pro-tour-nauctis"
       }
     },
     {
