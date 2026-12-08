@@ -36,8 +36,8 @@
       "checked": "2026-12-02"
     },
     "https://www.fanfinity.gg/magic-the-gathering/": {
-      "hash": "ecf627258bb73cfb",
-      "checked": "2026-12-06"
+      "hash": "254f3b2e970731c6",
+      "checked": "2026-12-08"
     },
     "https://f2ftour.com/destination-events/": {
       "hash": "f830d6aa5c7d5832",
@@ -49,17 +49,17 @@
     }
   },
   "melee": {
-    "2027-rc-bangkok": "2026-12-05",
-    "2027-rc-shanghai": "2026-12-05",
-    "2027-spotlight-lille": "2026-12-05",
+    "2027-rc-bangkok": "2026-12-08",
+    "2027-rc-shanghai": "2026-12-08",
+    "2027-spotlight-lille": "2026-12-08",
     "2027-spotlight-minneapolis": "2026-11-15",
-    "2027-rc-mexico-city": "2026-12-05",
-    "2027-rc-sao-paulo": "2026-12-05",
+    "2027-rc-mexico-city": "2026-12-08",
+    "2027-rc-sao-paulo": "2026-12-08",
     "2027-rc-st-louis": "2026-11-15",
-    "2027-rc-melbourne": "2026-12-05",
+    "2027-rc-melbourne": "2026-12-08",
     "2027-rc-san-diego": "2026-11-22",
-    "2027-rc-vancouver": "2026-12-05",
-    "2027-rc-aichi": "2026-12-05",
+    "2027-rc-vancouver": "2026-12-08",
+    "2027-rc-aichi": "2026-12-08",
     "2027-rc-bilbao": "2026-12-05",
     "2027-rc-taipei": "2026-12-05",
     "2027-pt-nauctis": "2026-12-05"
@@ -74,11 +74,13 @@
       "https://melee.gg/Tournament/View/451148"
     ],
     "2027-spotlight-lille": [
-      "https://melee.gg/Tournament/View/301756"
+      "https://melee.gg/Tournament/View/301756",
+      "https://melee.gg/Tournament/View/470210"
     ],
     "2027-rc-mexico-city": [
       "https://melee.gg/Tournament/View/471573",
-      "https://melee.gg/Tournament/View/247957"
+      "https://melee.gg/Tournament/View/247957",
+      "https://melee.gg/Tournament/View/197995"
     ],
     "2027-rc-sao-paulo": [
       "https://melee.gg/Tournament/View/425324",
