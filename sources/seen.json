@@ -36,8 +36,8 @@
       "checked": "2026-12-02"
     },
     "https://www.fanfinity.gg/magic-the-gathering/": {
-      "hash": "254f3b2e970731c6",
-      "checked": "2026-12-08"
+      "hash": "c973c7177fc79687",
+      "checked": "2026-12-09"
     },
     "https://f2ftour.com/destination-events/": {
       "hash": "f830d6aa5c7d5832",
@@ -60,9 +60,9 @@
     "2027-rc-san-diego": "2026-11-22",
     "2027-rc-vancouver": "2026-12-08",
     "2027-rc-aichi": "2026-12-08",
-    "2027-rc-bilbao": "2026-12-05",
-    "2027-rc-taipei": "2026-12-05",
-    "2027-pt-nauctis": "2026-12-05"
+    "2027-rc-bilbao": "2026-12-09",
+    "2027-rc-taipei": "2026-12-09",
+    "2027-pt-nauctis": "2026-12-09"
   },
   "meleeRejected": {
     "2027-rc-bangkok": [
