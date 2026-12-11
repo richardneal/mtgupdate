@@ -38,8 +38,8 @@
       "checked": "2026-12-02"
     },
     "https://www.fanfinity.gg/magic-the-gathering/": {
-      "hash": "b3e7fa2eb21b0d51",
-      "checked": "2026-12-10"
+      "hash": "d0ded7367becc408",
+      "checked": "2026-12-11"
     },
     "https://f2ftour.com/destination-events/": {
       "hash": "f830d6aa5c7d5832",
@@ -51,17 +51,17 @@
     }
   },
   "melee": {
-    "2027-rc-bangkok": "2026-12-08",
-    "2027-rc-shanghai": "2026-12-08",
-    "2027-spotlight-lille": "2026-12-08",
+    "2027-rc-bangkok": "2026-12-11",
+    "2027-rc-shanghai": "2026-12-11",
+    "2027-spotlight-lille": "2026-12-11",
     "2027-spotlight-minneapolis": "2026-11-15",
-    "2027-rc-mexico-city": "2026-12-08",
-    "2027-rc-sao-paulo": "2026-12-08",
+    "2027-rc-mexico-city": "2026-12-11",
+    "2027-rc-sao-paulo": "2026-12-11",
     "2027-rc-st-louis": "2026-11-15",
-    "2027-rc-melbourne": "2026-12-08",
+    "2027-rc-melbourne": "2026-12-11",
     "2027-rc-san-diego": "2026-11-22",
-    "2027-rc-vancouver": "2026-12-08",
-    "2027-rc-aichi": "2026-12-08",
+    "2027-rc-vancouver": "2026-12-11",
+    "2027-rc-aichi": "2026-12-11",
     "2027-rc-bilbao": "2026-12-09",
     "2027-rc-taipei": "2026-12-09",
     "2027-pt-nauctis": "2026-12-09"
