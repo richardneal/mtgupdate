@@ -30,7 +30,8 @@
     "https://www.fanfinity.gg/blog/mtg-ultimate-guard-ems-26-27-season-round-3/": "2026-11-22",
     "https://magic.wizards.com/en/news/announcements/magiccon-tokyo-where-titans-gather": "2026-12-05",
     "https://www.fanfinity.gg/blog/magic-spotlight-series-first-timer-guide/": "2026-12-10",
-    "https://www.fanfinity.gg/blog/5-reasons-you-should-be-excited-for-magic-spotlight-star-trek-lille-2027/": "2026-12-10"
+    "https://www.fanfinity.gg/blog/5-reasons-you-should-be-excited-for-magic-spotlight-star-trek-lille-2027/": "2026-12-10",
+    "https://articles.starcitygames.com/magic-the-gathering/mtg-arena-players-will-be-able-to-qualify-for-tabletop-pro-tours-in-2027/": "2026-12-12"
   },
   "pages": {
     "https://scgcon.starcitygames.com/": {
@@ -62,9 +63,10 @@
     "2027-rc-san-diego": "2026-11-22",
     "2027-rc-vancouver": "2026-12-11",
     "2027-rc-aichi": "2026-12-11",
-    "2027-rc-bilbao": "2026-12-09",
-    "2027-rc-taipei": "2026-12-09",
-    "2027-pt-nauctis": "2026-12-09"
+    "2027-rc-bilbao": "2026-12-12",
+    "2027-rc-taipei": "2026-12-12",
+    "2027-pt-nauctis": "2026-12-12",
+    "2027-spotlight-zagreb": "2026-12-12"
   },
   "meleeRejected": {
     "2027-rc-bangkok": [
