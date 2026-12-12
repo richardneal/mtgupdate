@@ -1,5 +1,5 @@
 {
-  "updated": "2026-11-15",
+  "updated": "2026-12-04",
   "sources": {
     "comp2027": "https://magic.wizards.com/en/news/announcements/everything-new-for-competitive-play-in-2027",
     "magiccon2027": "https://magic.wizards.com/en/news/announcements/magiccon-heads-to-japan-europe-and-the-us-in-2027",
@@ -10,7 +10,10 @@
     "scgcon": "https://scgcon.starcitygames.com/",
     "spotlightStarTrek": "https://magic.gg/news/start-your-voyage-at-magic-spotlight-star-trek-in-lille-and-minneapolis",
     "spotlightNauctis": "https://magic.gg/news/explore-new-depths-at-magic-spotlight-nauctis-in-zagreb-and-toronto",
-    "scgcon2027": "https://articles.starcitygames.com/magic-the-gathering/full-scg-con-2027-schedule-announced/"
+    "scgcon2027": "https://articles.starcitygames.com/magic-the-gathering/full-scg-con-2027-schedule-announced/",
+    "mocs": "https://www.mtgo.com/premier-play",
+    "arenaQualifiers": "https://magic.wizards.com/en/news/mtg-arena/qualifier-play-ins-and-qualifier-weekend-information",
+    "arenaLimitedChampionship": "https://magic.wizards.com/en/news/mtg-arena/introducing-the-arena-limited-championship"
   },
   "organizers": {
     "Star City Games": "https://scgcon.starcitygames.com/",
@@ -322,6 +325,43 @@
       "feeds": "2027-pt-tokyo"
     },
     {
+      "id": "2027-mocs-january",
+      "type": "mocs",
+      "name": "MOCS: 2026 Season 3",
+      "start": "2027-01-14",
+      "end": "2027-01-17",
+      "days": [
+        "2027-01-14",
+        "2027-01-17"
+      ],
+      "formats": [
+        "vintage-cube",
+        "modern"
+      ],
+      "platform": "mtgo",
+      "feeds": "2027-worlds-33",
+      "notes": "Eight players; the top two are invited to Worlds.",
+      "links": {
+        "info": "mocs"
+      }
+    },
+    {
+      "id": "2027-alc-january",
+      "type": "alc",
+      "name": "Arena Limited Championship",
+      "start": "2027-01-16",
+      "end": "2027-01-17",
+      "formats": [
+        "limited"
+      ],
+      "platform": "arena",
+      "feeds": "2027-limited-championship",
+      "notes": "Best-of-three Draft. About 120 players qualify for the Limited Championship.",
+      "links": {
+        "info": "arenaLimitedChampionship"
+      }
+    },
+    {
       "id": "2027-rc-mexico-city",
       "type": "rc",
       "name": "Regional Championship",
@@ -542,6 +582,21 @@
       "feeds": "2027-pt-las-vegas"
     },
     {
+      "id": "2027-ac-march",
+      "type": "ac",
+      "name": "Arena Championship 14",
+      "start": "2027-03-13",
+      "end": "2027-03-14",
+      "formats": [
+        "pioneer"
+      ],
+      "platform": "arena",
+      "notes": "Invitations not announced yet. Arena Championship 13 sent its top 16 to a Pro Tour and its finalists to Worlds.",
+      "links": {
+        "info": "arenaQualifiers"
+      }
+    },
+    {
       "id": "2027-spotlight-toronto",
       "type": "spotlight",
       "name": "Spotlight: Nauctis",
@@ -622,6 +677,26 @@
       },
       "venue": "SCG CON Seattle, Seattle Convention Center Arch",
       "feeds": "2027-pt-las-vegas"
+    },
+    {
+      "id": "2027-mocs-april",
+      "type": "mocs",
+      "name": "MOCS: 2027 Season 1",
+      "start": "2027-04-29",
+      "end": "2027-05-02",
+      "days": [
+        "2027-04-29",
+        "2027-05-02"
+      ],
+      "formats": [
+        "tbd"
+      ],
+      "platform": "mtgo",
+      "feeds": "2027-worlds-33",
+      "notes": "Eight players; the top two are invited to Worlds.",
+      "links": {
+        "info": "mocs"
+      }
     },
     {
       "id": "2027-pt-tokyo",
@@ -726,6 +801,21 @@
         "info": "lc2027"
       },
       "feeds": "2027-worlds-33"
+    },
+    {
+      "id": "2027-ac-july",
+      "type": "ac",
+      "name": "Arena Championship 15",
+      "start": "2027-07-10",
+      "end": "2027-07-11",
+      "formats": [
+        "standard"
+      ],
+      "platform": "arena",
+      "notes": "Invitations not announced yet. Arena Championship 13 sent its top 16 to a Pro Tour and its finalists to Worlds.",
+      "links": {
+        "info": "arenaQualifiers"
+      }
     },
     {
       "id": "2027-spotlight-montreal",
@@ -905,6 +995,21 @@
         "info": "comp2027"
       },
       "feeds": "Pro Tour TBD"
+    },
+    {
+      "id": "2027-ac-october",
+      "type": "ac",
+      "name": "Arena Championship 16",
+      "start": "2027-10-16",
+      "end": "2027-10-17",
+      "formats": [
+        "historic"
+      ],
+      "platform": "arena",
+      "notes": "Invitations not announced yet. Arena Championship 13 sent its top 16 to a Pro Tour and its finalists to Worlds.",
+      "links": {
+        "info": "arenaQualifiers"
+      }
     },
     {
       "id": "2027-spotlight-dfw",

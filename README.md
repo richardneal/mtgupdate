@@ -1,8 +1,8 @@
 # mtgupdate
 
-**[mtgupdate.com](https://mtgupdate.com)**: every large competitive paper Magic: The Gathering event in one place. It is the paper counterpart to [mtgoupdate](https://mtgoupdate.com) (Magic Online) and [mtgaupdate](https://mtgaupdate.com) (Arena).
+**[mtgupdate.com](https://mtgupdate.com)**: every large competitive Magic: The Gathering event in one place: the big paper events, and the online championships that qualify for them. For the rest of online play, see [mtgoupdate](https://mtgoupdate.com) (Magic Online) and [mtgaupdate](https://mtgaupdate.com) (Arena).
 
-It lists Pro Tours, the World Championship, the Limited Championship, Regional Championships and the Magic Spotlight Series. Events can be filtered by type and location (region or country), searched by city, set, format or organizer, and added to a calendar one at a time or all together through the subscribable feed at `/calendar.ics`. Every filter is kept in the URL, so a filtered view can be shared as a link.
+It lists Pro Tours, the World Championship, the Limited Championship, Regional Championships and the Magic Spotlight Series, plus the few online events that award invitations to them: Magic Online's MOCS (Champions Showcase) events, MTG Arena's Arena Championships and the Arena Limited Championship. Events can be filtered by type and location (region or country), searched by city, set, format or organizer, and added to a calendar one at a time or all together through the subscribable feed at `/calendar.ics`. Every filter is kept in the URL, so a filtered view can be shared as a link.
 
 ## Adding or fixing an event
 
@@ -25,13 +25,14 @@ All the data lives in [`data/events.json`](data/events.json). Each event looks l
 | Field | |
 |---|---|
 | `id` | Unique, lowercase-kebab; also the event's permalink (`/#2027-spotlight-lille`) and calendar UID, so don't change it once published |
-| `type` | `pt`, `worlds`, `lc`, `rc` or `spotlight` (see `TYPES` in `js/core.js`) |
+| `type` | `pt`, `worlds`, `lc`, `rc` or `spotlight`; online, `mocs`, `ac` or `alc` (see `TYPES` in `js/core.js`) |
 | `start`, `end` | Dates at the venue, `YYYY-MM-DD` |
-| `formats` | Any of `limited`, `team-limited`, `standard`, `pioneer`, `modern`, `legacy`, `vintage`, `pauper` |
+| `formats` | Any of `limited`, `team-limited`, `standard`, `pioneer`, `historic`, `modern`, `legacy`, `vintage`, `pauper`, `vintage-cube` |
 | `organizer` | Its name; if the top-level `organizers` map has the name, the page links it to that site |
 | `country` | ISO 3166 alpha-2 code; its region comes from `COUNTRY_REGION` in `js/core.js` |
 | `lat`, `lng` | City coordinates |
 | optional | `set`, `organizer`, `venue`, `feeds` (what it qualifies for: the id of a listed event, which the page links to, or plain text), `notes` |
+| online events | `platform` (`mtgo` or `arena`) instead of `city`, `country`, `lat`, `lng` and `venue`. Dates are as Wizards gives them (US Pacific). One played on separate days lists them in `days`, from `start` to `end` (`["2027-01-14", "2027-01-17"]`); the calendar feed gives each day its own entry |
 | `links` | Any of `event` (the organizer's page), `info`, `stream`, `coverage`, `results`, `decklists`, `melee` (the melee.gg tournament): a full `https://` URL, or a key of the top-level `sources` map |
 
 Then run:
@@ -53,7 +54,7 @@ npm run dev     # http://localhost:8642
 
 ## Automatic updates
 
-Once a day the **Check for event updates** workflow (`.github/workflows/update-events.yml`) runs `scripts/update-events.mjs`. It reads the sources in [`sources/sources.json`](sources/sources.json): magic.gg news, magic.gg's event calendar, Wizards announcements, Star City Games articles and organizer schedule pages such as SCG CON. Each new article that mentions premier events, each organizer page whose text changed, and each magic.gg calendar entry that is new or changed (read from the data the page embeds, entry by entry) goes to Claude, which reports what the schedule should add or change. Changes that pass the same checks as a hand edit go into a pull request of their own (one per run, holding only `data/events.json`), with every change listed beside the words in its source. Once the tests pass it merges itself and the site deploys; the pull request stays as the record of each change and its source. What was read is recorded in `sources/seen.json`, committed straight to `main` on every run, so nothing is read twice and open pull requests never conflict over it. For events within 90 days, the check also looks for their melee.gg tournament pages and links those it can confirm.
+Once a day the **Check for event updates** workflow (`.github/workflows/update-events.yml`) runs `scripts/update-events.mjs`. It reads the sources in [`sources/sources.json`](sources/sources.json): magic.gg news, magic.gg's event calendar, Wizards announcements, Star City Games articles and organizer schedule pages such as SCG CON. For the online events it reads mtgo.com's premier play schedule, Wizards' Arena Championship page and MTG Arena news. Each new article that mentions premier events, each organizer page whose text changed, and each magic.gg calendar entry that is new or changed (read from the data the page embeds, entry by entry) goes to Claude, which reports what the schedule should add or change. Changes that pass the same checks as a hand edit go into a pull request of their own (one per run, holding only `data/events.json`), with every change listed beside the words in its source. Once the tests pass it merges itself and the site deploys; the pull request stays as the record of each change and its source. What was read is recorded in `sources/seen.json`, committed straight to `main` on every run, so nothing is read twice and open pull requests never conflict over it. For events within 90 days, the check also looks for their melee.gg tournament pages and links those it can confirm.
 
 `sources/sources.json` also records, for each organizer, what it hosts and where to check its schedule. Organizer pages are the most reliable source for dates and venues. To watch a new source, such as an independent series' schedule, add an entry there.
 
