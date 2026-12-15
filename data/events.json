@@ -723,7 +723,8 @@
       "lng": -93.27,
       "notes": "From 2028, a fourth, all-Limited Pro Tour takes its place.",
       "links": {
-        "info": "lc2027"
+        "info": "lc2027",
+        "event": "https://magic.gg/events/2027-magic-limited-championship"
       },
       "feeds": "2027-worlds-33"
     },
