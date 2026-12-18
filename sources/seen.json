@@ -35,20 +35,20 @@
   },
   "pages": {
     "https://scgcon.starcitygames.com/": {
-      "hash": "22ca3b752c6a0a11",
-      "checked": "2026-12-02"
+      "hash": "29802a4eaaab1c32",
+      "checked": "2026-12-18"
     },
     "https://www.fanfinity.gg/magic-the-gathering/": {
       "hash": "d0ded7367becc408",
       "checked": "2026-12-11"
     },
     "https://f2ftour.com/destination-events/": {
-      "hash": "97e89968fd3a2ddb",
-      "checked": "2026-12-16"
+      "hash": "f830d6aa5c7d5832",
+      "checked": "2026-12-18"
     },
     "https://camagicseries.com/": {
-      "hash": "97e89968fd3a2ddb",
-      "checked": "2026-12-16"
+      "hash": "76407f26e3aef729",
+      "checked": "2026-12-18"
     }
   },
   "melee": {
@@ -63,10 +63,10 @@
     "2027-rc-san-diego": "2026-11-22",
     "2027-rc-vancouver": "2026-12-17",
     "2027-rc-aichi": "2026-12-17",
-    "2027-rc-bilbao": "2026-12-15",
-    "2027-rc-taipei": "2026-12-15",
-    "2027-pt-nauctis": "2026-12-15",
-    "2027-spotlight-zagreb": "2026-12-15"
+    "2027-rc-bilbao": "2026-12-18",
+    "2027-rc-taipei": "2026-12-18",
+    "2027-pt-nauctis": "2026-12-18",
+    "2027-spotlight-zagreb": "2026-12-18"
   },
   "meleeRejected": {
     "2027-rc-bangkok": [
