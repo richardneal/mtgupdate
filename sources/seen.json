@@ -66,7 +66,8 @@
     "2027-rc-bilbao": "2026-12-18",
     "2027-rc-taipei": "2026-12-18",
     "2027-pt-nauctis": "2026-12-18",
-    "2027-spotlight-zagreb": "2026-12-18"
+    "2027-spotlight-zagreb": "2026-12-18",
+    "2027-spotlight-toronto": "2026-12-19"
   },
   "meleeRejected": {
     "2027-rc-bangkok": [
@@ -229,6 +230,18 @@
         "link": "https://magic.gg/events/2027-magic-limited-championship"
       },
       "checked": "2026-12-15"
+    },
+    "2tPXl1pOnnrNrpwBlvLdnH": {
+      "fields": {
+        "title": "Pro Tour Magic: The Gathering® | Marvel: Darkhold Destiny",
+        "type": "Pro Tour",
+        "dates": "May 14–16 2027",
+        "start": "2027-05-14T09:00-07:00",
+        "end": "2027-05-16T20:00-07:00",
+        "location": "Tokyo, Japan",
+        "link": "https://magic.gg/events/pro-tour-marvel-darkhold-destiny"
+      },
+      "checked": "2026-12-19"
     }
   }
 }
