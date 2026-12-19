@@ -61,17 +61,20 @@ test('scheduleEntries lists each entry once, in date order', () => {
   });
 });
 
-test('scheduleCandidates keeps paper events of the kinds we list that are not long past', () => {
+test('scheduleCandidates keeps the events we list, paper and online, that are not long past', () => {
   const entries = scheduleEntries(page);
-  assert.deepEqual(scheduleCandidates(entries, SOURCE, TODAY).map((e) => e.id), ['spot-1', 'rc-1']);
+  assert.deepEqual(scheduleCandidates(entries, SOURCE, TODAY).map((e) => e.id), ['spot-1', 'ac-1', 'rc-1']);
   // Ended 14 days ago: still in; 15 days ago: out.
-  assert.deepEqual(scheduleCandidates(entries, SOURCE, '2026-10-18').map((e) => e.id), ['old-1', 'spot-1', 'rc-1']);
-  assert.deepEqual(scheduleCandidates(entries, SOURCE, '2026-10-19').map((e) => e.id), ['spot-1', 'rc-1']);
-  assert.deepEqual(scheduleCandidates(entries, { ...SOURCE, exclude: 'shelbyville' }, TODAY).map((e) => e.id), ['spot-1']);
+  assert.deepEqual(scheduleCandidates(entries, SOURCE, '2026-10-18').map((e) => e.id), ['old-1', 'spot-1', 'ac-1', 'rc-1']);
+  assert.deepEqual(scheduleCandidates(entries, SOURCE, '2026-10-19').map((e) => e.id), ['spot-1', 'ac-1', 'rc-1']);
+  assert.deepEqual(scheduleCandidates(entries, { ...SOURCE, exclude: 'shelbyville' }, TODAY).map((e) => e.id), ['spot-1', 'ac-1']);
+  // Other digital entries aren't events we list.
+  const direct = { ...entries.find((e) => e.id === 'ac-1'), id: 'direct-1', title: 'Arena Direct: Testset' };
+  assert.deepEqual(scheduleCandidates([direct], SOURCE, TODAY), []);
 });
 
 test('scheduleChanges reports new and changed entries, not unchanged ones', () => {
-  const [spot, rc] = scheduleCandidates(scheduleEntries(page), SOURCE, TODAY);
+  const [spot, rc] = scheduleCandidates(scheduleEntries(page), SOURCE, TODAY).filter((e) => e.platform === 'Tabletop');
   assert.deepEqual(scheduleChanges([spot, rc], {}).map((c) => [c.entry.id, c.status]), [['spot-1', 'new'], ['rc-1', 'new']]);
 
   const seen = {
@@ -84,7 +87,7 @@ test('scheduleChanges reports new and changed entries, not unchanged ones', () =
 });
 
 test('scheduleText gives Claude each entry, and what a changed one said before', () => {
-  const [spot, rc] = scheduleCandidates(scheduleEntries(page), SOURCE, TODAY);
+  const [spot, rc] = scheduleCandidates(scheduleEntries(page), SOURCE, TODAY).filter((e) => e.platform === 'Tabletop');
   const text = scheduleText([
     { entry: spot, status: 'new' },
     { entry: rc, status: 'changed', was: { ...entryFields(rc), dates: 'January 23–24 2027' } },

@@ -17,6 +17,7 @@
   --spotlight: #d06a12;
   --rc: #2f8a3a;
   --pt: #2366c4;
+  --online: #7a4fc4;
   --tint-mix: 9%;
   /* How far a live event's tint reaches past the text column: 14px where the page has margin to
      spare, easing to 8px once the margin is just the 16px gutter (the content is 1080px wide),
@@ -43,6 +44,7 @@
     --spotlight: #f59a4f;
     --rc: #6cc27a;
     --pt: #6ea6f5;
+    --online: #b597f2;
     --tint-mix: 14%;
   }
 }
@@ -60,6 +62,7 @@
   --spotlight: #f59a4f;
   --rc: #6cc27a;
   --pt: #6ea6f5;
+  --online: #b597f2;
   --tint-mix: 14%;
 }
 
@@ -69,6 +72,8 @@
 /* One color per filter chip: Worlds and the Limited Championship share the Pro Tour's. */
 .t-lc        { --accent: var(--pt); }
 .t-worlds    { --accent: var(--pt); }
+/* Online events share one color, as they share one filter chip. */
+.t-online, .t-mocs, .t-ac, .t-alc { --accent: var(--online); }
 
 *, *::before, *::after { box-sizing: border-box; }
 
@@ -265,6 +270,8 @@ svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width:
   font-variant-numeric: lining-nums tabular-nums;
 }
 .dow { margin-top: 5px; color: var(--muted); font-size: 14px; }
+/* Separate play days ("14 & 17") run wider than a range: a size down keeps them in the column. */
+.days.split { font-size: 32px; }
 
 .what { min-width: 0; padding-top: 1px; }
 .fmt { color: var(--muted); font-size: 14px; font-weight: 600; }
@@ -354,7 +361,7 @@ svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width:
   border: 0; border-radius: 6px; background: none; color: var(--ink); font: inherit; text-align: left; cursor: pointer;
 }
 .crow-main:hover { background: var(--raise); }
-.c-days { color: var(--muted); font-size: 13.5px; }
+.c-days { color: var(--muted); font-size: 13.5px; white-space: nowrap; }
 .c-name { color: var(--accent); font: 600 18px/1.2 var(--display); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .c-fmt { color: var(--muted); font-size: 14px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .c-place { font-size: 14.5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
@@ -450,6 +457,7 @@ svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width:
   .crow-details { padding-left: 0; }
   .crow.is-live .crow-details { padding-left: var(--live-bleed); }
   .days { font-size: 30px; white-space: nowrap; }
+  .days.split { font-size: 24px; }
   .when { grid-row: span 3; }
   .where { flex-direction: row; flex-wrap: wrap; gap: 0 6px; padding-top: 4px; }
   .where .country::before { content: ", "; margin-left: -6px; }
