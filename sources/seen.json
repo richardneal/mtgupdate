@@ -52,17 +52,17 @@
     }
   },
   "melee": {
-    "2027-rc-bangkok": "2026-12-17",
-    "2027-rc-shanghai": "2026-12-17",
-    "2027-spotlight-lille": "2026-12-17",
+    "2027-rc-bangkok": "2026-12-20",
+    "2027-rc-shanghai": "2026-12-20",
+    "2027-spotlight-lille": "2026-12-20",
     "2027-spotlight-minneapolis": "2026-11-15",
-    "2027-rc-mexico-city": "2026-12-17",
-    "2027-rc-sao-paulo": "2026-12-17",
+    "2027-rc-mexico-city": "2026-12-20",
+    "2027-rc-sao-paulo": "2026-12-20",
     "2027-rc-st-louis": "2026-11-15",
-    "2027-rc-melbourne": "2026-12-17",
+    "2027-rc-melbourne": "2026-12-20",
     "2027-rc-san-diego": "2026-11-22",
-    "2027-rc-vancouver": "2026-12-17",
-    "2027-rc-aichi": "2026-12-17",
+    "2027-rc-vancouver": "2026-12-20",
+    "2027-rc-aichi": "2026-12-20",
     "2027-rc-bilbao": "2026-12-18",
     "2027-rc-taipei": "2026-12-18",
     "2027-pt-nauctis": "2026-12-18",
@@ -86,12 +86,14 @@
       "https://melee.gg/Tournament/View/471573",
       "https://melee.gg/Tournament/View/247957",
       "https://melee.gg/Tournament/View/197995",
-      "https://melee.gg/Tournament/View/310364"
+      "https://melee.gg/Tournament/View/310364",
+      "https://melee.gg/Tournament/View/411894"
     ],
     "2027-rc-sao-paulo": [
       "https://melee.gg/Tournament/View/425324",
       "https://melee.gg/Tournament/view/424851",
-      "https://melee.gg/Tournament/View/373523"
+      "https://melee.gg/Tournament/View/373523",
+      "https://melee.gg/Tournament/View/424851"
     ],
     "2027-rc-melbourne": [
       "https://melee.gg/Tournament/View/241092",
