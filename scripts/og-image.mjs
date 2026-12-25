@@ -10,7 +10,7 @@ import { execFileSync } from 'node:child_process';
 import { tmpdir } from 'node:os';
 import { join, dirname } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
-import { status, countdown, dateRange, todayISO, formatLabel, countryName, sortEvents } from '../js/core.js';
+import { status, countdown, eventDates, todayISO, formatLabel, countryName, sortEvents, PLATFORMS } from '../js/core.js';
 
 const root = fileURLToPath(new URL('..', import.meta.url));
 const out = process.argv[2] || join(root, 'hosting/dist/og.png');
@@ -28,15 +28,15 @@ const rows = upcoming.map((e) => {
   const live = status(e, today) === 'live';
   return `
     <li style="--accent:${COLORS[e.type]}">
-      <span class="date">${esc(dateRange(e.start, e.end))}</span>
+      <span class="date">${esc(eventDates(e))}</span>
       <span class="what">
         <span class="name">${esc(e.name)}</span>
         <span class="sub">${esc(formatLabel(e))}</span>
       </span>
       <span class="where">
         ${live ? `<span class="live">${esc(countdown(e, today))}</span>` : ''}
-        <span class="city">${esc(e.city && e.city !== 'TBD' ? e.city : 'Location TBD')}</span>
-        ${e.country ? `<span class="country">${esc(countryName(e.country))}</span>` : ''}
+        <span class="city">${esc(e.platform ? PLATFORMS[e.platform] : e.city && e.city !== 'TBD' ? e.city : 'Location TBD')}</span>
+        ${e.platform ? '<span class="country">Online</span>' : e.country ? `<span class="country">${esc(countryName(e.country))}</span>` : ''}
       </span>
     </li>`;
 }).join('');
@@ -69,7 +69,7 @@ const html = `<!doctype html>
   footer b { color: #e8ebf1; font-weight: 600; }
 </style></head>
 <body>
-  <header><span class="brand"><b>mtg</b>update</span><span class="tag">Upcoming paper Magic events</span></header>
+  <header><span class="brand"><b>mtg</b>update</span><span class="tag">Upcoming competitive Magic events</span></header>
   <ol>${rows}</ol>
   <footer><span>Pro Tours, Worlds, Regional Championships and Spotlights</span><b>mtgupdate.com</b></footer>
 </body></html>`;

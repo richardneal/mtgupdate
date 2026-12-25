@@ -1,6 +1,6 @@
 import {
   TYPES, FILTER_GROUPS, REGIONS, FORMATS, feedsTarget, EMPTY_FILTERS, venuePlace, mapsUrl, cityKnown,
-  regionOf, countryName, flag, todayISO, status, dateRange, weekdayRange,
+  regionOf, countryName, flag, todayISO, status, eventDates, eventWeekdays, PLATFORMS,
   monthKey, monthLabel, countdown, resolveLink, formatLabel, filterEvents,
   sortEvents, filtersFromParams, filtersToParams, toICS, matchesLoc, weekendOf,
 } from './core.js';
@@ -263,16 +263,18 @@ async function checkLiveStreams() {
 const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 
 // The big numbers in the date column: "9–10" within a month, "30 – 1" across two.
+// Separate play days are joined: "14 & 17".
 function dayBlock(e) {
   const [, m1, d1] = e.start.split('-').map(Number);
   const [, m2, d2] = e.end.split('-').map(Number);
-  const days = e.start === e.end ? `${d1}` : `${d1}–${d2}`;
-  return el('time', { class: 'when', datetime: e.start, 'aria-label': `${dateRange(e.start, e.end)}, ${weekdayRange(e.start, e.end)}` },
-    el('span', { class: 'days' }, days),
-    el('span', { class: 'dow' }, m1 !== m2
-      ? `${MONTHS[m1 - 1]} ${d1} – ${MONTHS[m2 - 1]} ${d2}, ${weekdayRange(e.start, e.end)}`
-      : weekdayRange(e.start, e.end)));
+  const days = e.start === e.end ? `${d1}` : `${d1}${e.days ? ' & ' : '–'}${d2}`;
+  return el('time', { class: 'when', datetime: e.start, 'aria-label': `${eventDates(e)}, ${eventWeekdays(e)}` },
+    el('span', { class: e.days ? 'days split' : 'days' }, days),
+    el('span', { class: 'dow' }, m1 !== m2 ? `${eventDates(e)}, ${eventWeekdays(e)}` : eventWeekdays(e)));
 }
+
+// Where an online event is played, in place of the city: "MTG Arena", over "Online".
+const isOnline = (e) => !!e.platform;
 
 // The lines under an event's name: who runs it, where exactly, what it qualifies for.
 function eventMeta(e) {
@@ -304,6 +306,9 @@ function renderEvent(e, { row = true } = {}) {
       el('h3', {}, el('a', { href: `#${e.id}` }, e.name)),
       meta.length ? el('p', { class: 'meta' }, meta.map((m) => el('span', {}, m))) : null,
       el('p', { class: 'actions' }, eventLinks(e, s))),
+    isOnline(e) ? el('p', { class: 'where' },
+      el('span', { class: 'city' }, PLATFORMS[e.platform]),
+      el('span', { class: 'country' }, 'Online')) :
     el('p', { class: 'where' },
       el('span', { class: 'city' },
         // With a venue named, its link is in the details; otherwise the city opens the map.
@@ -328,12 +333,13 @@ function renderCompactRow(e) {
     class: 'crow-main', type: 'button', 'aria-expanded': 'false', 'aria-controls': `${e.id}-details`,
     onclick: () => toggleRow(li),
   },
-  el('span', { class: 'c-days' }, weekdayRange(e.start, e.end)),
+  el('span', { class: 'c-days' }, eventWeekdays(e)),
   el('span', { class: 'c-name' }, e.name),
   el('span', { class: 'c-fmt' }, formatLabel(e)),
-  el('span', { class: 'c-place' }, cityKnown(e) ? e.city : 'Location TBD', ...(e.country ? [', ', el('span', { class: 'flag', 'aria-hidden': 'true' }, flag(e.country)), countryName(e.country)] : []),
-    // On phones the format rides on the place line; wider, it has a column of its own.
-    el('span', { class: 'c-place-fmt' }, ` · ${formatLabel(e)}`)),
+  el('span', { class: 'c-place' }, isOnline(e) ? PLATFORMS[e.platform] : cityKnown(e) ? e.city : 'Location TBD', ...(e.country ? [', ', el('span', { class: 'flag', 'aria-hidden': 'true' }, flag(e.country)), countryName(e.country)] : []),
+    // On phones the format rides on the place line; wider, it has a column of its own. So do
+    // separate play days, which the weekend heading alone would hide.
+    el('span', { class: 'c-place-fmt' }, ` · ${e.days ? `${eventDates(e)} · ` : ''}${formatLabel(e)}`)),
   el('span', { class: 'c-status countdown', 'data-text': countdown(e, today) }, countdown(e, today)));
   const li = el('li', { class: `crow t-${e.type} is-${s}`, id: e.id, 'data-row': true }, button, details);
   if (s === 'live') toggleRow(li, true);
@@ -375,7 +381,9 @@ function toggleRow(li, open) {
 function renderCompact(shown) {
   const weekends = new Map();
   for (const e of shown) {
-    const w = weekendOf(e.start) || { start: e.start, end: e.end };
+    // An online event's days may start before the weekend (a Thursday and the Sunday after):
+    // it goes with the weekend it ends in.
+    const w = weekendOf(e.start) || weekendOf(e.end) || { start: e.start, end: e.end };
     if (!weekends.has(w.start)) weekends.set(w.start, { ...w, events: [] });
     weekends.get(w.start).events.push(e);
   }

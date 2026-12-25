@@ -9,12 +9,23 @@ export const TYPES = {
   lc:        { label: 'Limited Championship', short: 'LC',        rank: 2 },
   rc:        { label: 'Regional Championship', short: 'RC',       rank: 3 },
   spotlight: { label: 'Spotlight Series',     short: 'Spotlight', rank: 4 },
+  // Online: the digital events that award Pro Tour, Worlds or Limited Championship invitations.
+  // The Magic Online Champions Showcase, known by its initials; search finds it by its full name too.
+  mocs:      { label: 'MOCS',                 short: 'MOCS',      rank: 5, aka: 'Magic Online Champions Showcase' },
+  ac:        { label: 'Arena Championship',   short: 'AC',        rank: 5 },
+  alc:       { label: 'Arena Limited Championship', short: 'ALC', rank: 5 },
+};
+// Where an online event is played, in place of a city and country.
+export const PLATFORMS = {
+  mtgo:  'Magic Online',
+  arena: 'MTG Arena',
 };
 // The event filter: Pro Tours, Worlds and the Limited Championship share one choice.
 export const FILTER_GROUPS = {
   pro:       { label: 'Pro Tours & Worlds', types: ['pt', 'worlds', 'lc'], color: 'pt' },
   rc:        { label: 'Regional Championships',   types: ['rc'],                 color: 'rc' },
   spotlight: { label: 'Spotlight Series',         types: ['spotlight'],          color: 'spotlight' },
+  online:    { label: 'Online',                   types: ['mocs', 'ac', 'alc'],  color: 'online' },
 };
 
 export function groupOf(type) {
@@ -26,10 +37,12 @@ export const FORMATS = {
   'team-limited': 'Team Limited',
   standard: 'Standard',
   pioneer: 'Pioneer',
+  historic: 'Historic',
   modern: 'Modern',
   legacy: 'Legacy',
   vintage: 'Vintage',
   pauper: 'Pauper',
+  'vintage-cube': 'Vintage Cube',
   // Listed before its format is announced.
   tbd: 'Format TBD',
 };
@@ -121,6 +134,15 @@ export function withinWeekend(event) {
   return !!w && event.end >= event.start && event.end <= w.end;
 }
 
+// The days an event is played. Most run every day from start to end; an online event may skip
+// days between (a Showcase on a Thursday and the Sunday after), and lists them in `days`.
+export function playDays(event) {
+  if (event.days) return event.days;
+  const out = [];
+  for (let d = event.start; d <= event.end; d = addDays(d, 1)) out.push(d);
+  return out;
+}
+
 export function status(event, today) {
   if (today < event.start) return 'upcoming';
   if (today > event.end) return 'past';
@@ -149,6 +171,19 @@ export function weekdayRange(start, end) {
   return start === end ? WEEKDAYS[a.w] : `${WEEKDAYS[a.w]}–${WEEKDAYS[b.w]}`;
 }
 
+// An event's dates and weekdays, with separate play days joined: "Jan 14 & 17", "Thu & Sun".
+export function eventDates(event) {
+  if (!event.days) return dateRange(event.start, event.end);
+  const ps = event.days.map(parts);
+  return ps.every((p) => p.m === ps[0].m)
+    ? `${MONTHS[ps[0].m]} ${ps.map((p) => p.d).join(' & ')}`
+    : ps.map((p) => `${MONTHS[p.m]} ${p.d}`).join(' & ');
+}
+
+export function eventWeekdays(event) {
+  return event.days ? event.days.map((d) => WEEKDAYS[parts(d).w]).join(' & ') : weekdayRange(event.start, event.end);
+}
+
 export function monthKey(iso) {
   return iso.slice(0, 7);
 }
@@ -163,6 +198,11 @@ export function monthLabel(key) {
 // "Today", "Tomorrow", "in 12 days", "in 3 weeks", "in 4 months"
 export function countdown(event, today) {
   const s = status(event, today);
+  if (s === 'live' && event.days) {
+    const i = event.days.indexOf(today);
+    if (i !== -1) return `Day ${i + 1} of ${event.days.length}`;
+    return `Resumes ${WEEKDAYS[parts(event.days.find((d) => d > today)).w]}`;
+  }
   if (s === 'live') {
     const day = daysBetween(event.start, today) + 1;
     const total = daysBetween(event.start, event.end) + 1;
@@ -214,13 +254,15 @@ export function mapsUrl(event) {
 }
 
 export function placeLabel(event) {
+  if (event.platform) return PLATFORMS[event.platform];
   return event.country ? `${event.city}, ${countryName(event.country)}` : event.city;
 }
 
 export function searchText(event) {
   return [
-    event.name, event.city, countryName(event.country), event.country, event.organizer,
-    event.venue, event.set, event.feeds, TYPES[event.type]?.label, TYPES[event.type]?.short,
+    event.name, event.city, event.country && countryName(event.country), event.country, event.organizer,
+    PLATFORMS[event.platform], event.platform && 'online',
+    event.venue, event.set, event.feeds, TYPES[event.type]?.label, TYPES[event.type]?.short, TYPES[event.type]?.aka,
     REGIONS[regionOf(event.country)], ...event.formats.map((f) => FORMATS[f]),
   ].filter(Boolean).join(' ').toLowerCase()
     .normalize('NFD').replace(/[\u0300-\u036f]/g, '');
@@ -233,6 +275,7 @@ export function searchText(event) {
 // types: FILTER_GROUPS keys. formats: FORMATS keys. locs: region keys ('europe') or country codes ('US').
 // rcOnly: apply locs to Regional Championships only and list every other event wherever it is
 // (players can only play their own region's RC, but travel to anything else).
+// Online events are open to players anywhere, so a location filter never hides them.
 // past: list completed events too (the page's "Show completed", off by default).
 export const EMPTY_FILTERS = Object.freeze({ types: [], formats: [], locs: [], rcOnly: false, q: '', past: false });
 
@@ -251,7 +294,7 @@ export function filterEvents(events, filters, ctx) {
     if (!filters.past && status(e, ctx.today) === 'past') return false;
     if (filters.types.length && !filters.types.includes(groupOf(e.type))) return false;
     if (filters.formats.length && !e.formats.some((f) => filters.formats.includes(f))) return false;
-    if ((!filters.rcOnly || e.type === 'rc') && !matchesLoc(e, filters.locs)) return false;
+    if (!e.platform && (!filters.rcOnly || e.type === 'rc') && !matchesLoc(e, filters.locs)) return false;
     if (terms.length) {
       const text = searchText(e);
       if (!terms.every((t) => text.includes(t))) return false;
@@ -264,7 +307,7 @@ export function sortEvents(events) {
   return [...events].sort((a, b) =>
     a.start.localeCompare(b.start) ||
     TYPES[a.type].rank - TYPES[b.type].rank ||
-    a.city.localeCompare(b.city));
+    placeLabel(a).localeCompare(placeLabel(b)));
 }
 
 // ---- URL state ---------------------------------------------------------
@@ -324,7 +367,7 @@ export function eventTitle(event) {
     : event.name;
 }
 
-export function toICS(data, events, { calName = 'mtgupdate: competitive paper Magic' } = {}) {
+export function toICS(data, events, { calName = 'mtgupdate: competitive Magic' } = {}) {
   const stamp = `${data.updated.replace(/-/g, '')}T000000Z`;
   const lines = [
     'BEGIN:VCALENDAR',
@@ -333,7 +376,7 @@ export function toICS(data, events, { calName = 'mtgupdate: competitive paper Ma
     'CALSCALE:GREGORIAN',
     'METHOD:PUBLISH',
     `X-WR-CALNAME:${icsEscape(calName)}`,
-    'X-WR-CALDESC:Large competitive paper Magic: The Gathering events',
+    'X-WR-CALDESC:Large competitive Magic: The Gathering events in person and online',
     'REFRESH-INTERVAL;VALUE=DURATION:P1D',
     'X-PUBLISHED-TTL:P1D',
   ];
@@ -348,12 +391,14 @@ export function toICS(data, events, { calName = 'mtgupdate: competitive paper Ma
       `${SITE}/#${e.id}`,
     ].filter(Boolean).join('\n');
     const url = resolveLink(data, e.links?.info) || `${SITE}/#${e.id}`;
-    lines.push(
+    // Separate play days are separate calendar entries, so the days between stay free.
+    const spans = e.days ? e.days.map((d, i) => [d, d, `-day${i + 1}`]) : [[e.start, e.end, '']];
+    for (const [from, to, suffix] of spans) lines.push(
       'BEGIN:VEVENT',
-      `UID:${e.id}@mtgupdate.com`,
+      `UID:${e.id}${suffix}@mtgupdate.com`,
       `DTSTAMP:${stamp}`,
-      `DTSTART;VALUE=DATE:${e.start.replace(/-/g, '')}`,
-      `DTEND;VALUE=DATE:${addDays(e.end, 1).replace(/-/g, '')}`,
+      `DTSTART;VALUE=DATE:${from.replace(/-/g, '')}`,
+      `DTEND;VALUE=DATE:${addDays(to, 1).replace(/-/g, '')}`,
       `SUMMARY:${icsEscape(eventTitle(e))}`,
       `LOCATION:${icsEscape(e.venue ? `${e.venue}, ${placeLabel(e)}` : placeLabel(e))}`,
       typeof e.lat === 'number' && typeof e.lng === 'number' ? `GEO:${e.lat};${e.lng}` : null,
@@ -389,7 +434,20 @@ export function validate(data) {
     else if (e.end < e.start) errors.push(`${at}: end is before start`);
     if (!Array.isArray(e.formats) || !e.formats.length) errors.push(`${at}: formats must be a non-empty list`);
     else for (const f of e.formats) if (!FORMATS[f]) errors.push(`${at}: unknown format "${f}"`);
-    if (!e.city) errors.push(`${at}: missing city`);
+    // An online event names its platform instead of a city, country and coordinates.
+    const online = FILTER_GROUPS.online.types.includes(e.type);
+    if (online) {
+      if (!PLATFORMS[e.platform]) errors.push(`${at}: an online event needs a platform (${Object.keys(PLATFORMS).join(', ')})`);
+      for (const k of ['city', 'country', 'lat', 'lng', 'venue']) if (e[k] !== undefined) errors.push(`${at}: an online event has no ${k}`);
+    } else {
+      if (e.platform !== undefined) errors.push(`${at}: only online events have a platform`);
+      if (!e.city) errors.push(`${at}: missing city`);
+    }
+    if (e.days !== undefined) {
+      const ok = Array.isArray(e.days) && e.days.length >= 2 && e.days.every((d, j) => iso.test(d) && (j === 0 || d > e.days[j - 1]));
+      if (!ok) errors.push(`${at}: days must list two or more YYYY-MM-DD dates in order`);
+      else if (e.days[0] !== e.start || e.days.at(-1) !== e.end) errors.push(`${at}: days must run from start to end`);
+    }
     if (e.feeds && /^\d{4}-[a-z0-9-]+$/.test(e.feeds) && !data.events.some((x) => x.id === e.feeds)) {
       errors.push(`${at}: feeds names no listed event (${e.feeds})`);
     }
