@@ -43,12 +43,12 @@
       "checked": "2026-12-11"
     },
     "https://f2ftour.com/destination-events/": {
-      "hash": "f830d6aa5c7d5832",
-      "checked": "2026-12-18"
+      "hash": "97e89968fd3a2ddb",
+      "checked": "2026-12-27"
     },
     "https://camagicseries.com/": {
-      "hash": "76407f26e3aef729",
-      "checked": "2026-12-18"
+      "hash": "97e89968fd3a2ddb",
+      "checked": "2026-12-27"
     }
   },
   "melee": {
@@ -63,10 +63,10 @@
     "2027-rc-san-diego": "2026-11-22",
     "2027-rc-vancouver": "2026-12-26",
     "2027-rc-aichi": "2026-12-26",
-    "2027-rc-bilbao": "2026-12-24",
-    "2027-rc-taipei": "2026-12-24",
-    "2027-pt-nauctis": "2026-12-24",
-    "2027-spotlight-zagreb": "2026-12-24",
+    "2027-rc-bilbao": "2026-12-27",
+    "2027-rc-taipei": "2026-12-27",
+    "2027-pt-nauctis": "2026-12-27",
+    "2027-spotlight-zagreb": "2026-12-27",
     "2027-spotlight-toronto": "2026-12-25"
   },
   "meleeRejected": {
