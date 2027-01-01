@@ -6,16 +6,16 @@
       "name": "magic.gg news",
       "kind": "magicgg-news",
       "url": "https://magic.gg/news",
-      "check": "Wizards' competitive news site. Announces Spotlight stops, Regional Championship rounds (\"Play Update\" posts), Pro Tour and Worlds fact sheets, and posts final standings, decklists and metagame breakdowns after each event. Use it for new events, invitations and prizes, and for results, decklists and coverage links on events already listed.",
-      "match": "pro[- ]tour|regional[- ]championship|\\brcq?s?\\b|spotlight|world[- ]championship|limited[- ]championship|premier[- ]play|play[- ]update|magiccon|fact[- ]sheet|final[- ]standings|decklists|viewers?[- ]guide|top[- ]8",
-      "exclude": "arena|mtgo|magic[- ]online|\\bmocs\\b"
+      "check": "Wizards' competitive news site. Announces Spotlight stops, Regional Championship rounds (\"Play Update\" posts), Pro Tour and Worlds fact sheets, and posts final standings, decklists and metagame breakdowns after each event. Use it for new events, invitations and prizes, and for results, decklists and coverage links on events already listed. It also covers the online events we list (Magic Online Champions Showcases, Arena Championships and the Arena Limited Championship): use it for their invitations, stream times and results, but not for the lower-tier online qualifiers.",
+      "match": "pro[- ]tour|regional[- ]championship|\\brcq?s?\\b|spotlight|world[- ]championship|limited[- ]championship|premier[- ]play|play[- ]update|magiccon|fact[- ]sheet|final[- ]standings|decklists|viewers?[- ]guide|top[- ]8|champions[- ]showcase|\\bmocs\\b|arena[- ](limited[- ])?championship",
+      "exclude": "arena[- ](direct|open)|qualifier[- ]weekend|play[- ]?ins?\\b|showcase[- ](challenge|qualifier)|super[- ]qualifier|\\bmtgo[- ]league"
     },
     {
       "id": "magicgg-schedule",
       "name": "magic.gg schedule",
       "kind": "magicgg-schedule",
       "url": "https://magic.gg/schedule",
-      "check": "Wizards' own calendar of upcoming events, read straight from the page's data. Each block is one entry that is new on the calendar or changed since it was last read; a changed entry says what it said before. Entries of type 'Championships' are the Regional Championships, under their regional series' names: Regional Championship at SCG (US), F2F Tour Weekend (Canada), Ultimate Guard Magic Regional Championship (Europe), Central America Regional Championship (Mexico), South America Series, Champions Cup (Japan), MTG China Open (China), SEA Championship Final, Super Series Finals (Australia and New Zealand) and MIT Championship (Taiwan). Other 'Championships' entries, such as Dragon Shield Cup finals, aren't events we list. Use the entries to add events we don't list and to correct dates and cities. The calendar's details are entered by hand and are sometimes wrong: start and end times carry a US Pacific offset whatever the venue, and 'Dates shown' can disagree with the title. When the title gives dates, they win; when an entry's details disagree with each other, don't change dates we already list. Spotlights are listed here by their main event's days; keep listing a Spotlight by its Friday-to-Sunday convention weekend. The link is often a general announcement or magic.gg/spotlight; use it as links.info only when it is about this event and we have no info link.",
+      "check": "Wizards' own calendar of upcoming events, read straight from the page's data. Each block is one entry that is new on the calendar or changed since it was last read; a changed entry says what it said before. Entries of type 'Championships' are the Regional Championships, under their regional series' names: Regional Championship at SCG (US), F2F Tour Weekend (Canada), Ultimate Guard Magic Regional Championship (Europe), Central America Regional Championship (Mexico), South America Series, Champions Cup (Japan), MTG China Open (China), SEA Championship Final, Super Series Finals (Australia and New Zealand) and MIT Championship (Taiwan). Other 'Championships' entries, such as Dragon Shield Cup finals, aren't events we list, except the online ones: Arena Championships and the Arena Limited Championship on MTG Arena, and Champions Showcases on Magic Online. Those are listed as online events (types ac, alc and mocs). Their written dates have disagreed with their start and end times, so prefer the dates in the Wizards article or mtgo.com page we already cite. Use the entries to add events we don't list and to correct dates and cities. The calendar's details are entered by hand and are sometimes wrong: start and end times carry a US Pacific offset whatever the venue, and 'Dates shown' can disagree with the title. When the title gives dates, they win; when an entry's details disagree with each other, don't change dates we already list. Spotlights are listed here by their main event's days; keep listing a Spotlight by its Friday-to-Sunday convention weekend. The link is often a general announcement or magic.gg/spotlight; use it as links.info only when it is about this event and we have no info link.",
       "match": "^(pro tour|championships|world championships?|magic spotlight series|limited championship)\\b"
     },
     {
@@ -24,8 +24,31 @@
       "kind": "wizards-news",
       "url": "https://magic.wizards.com/en/news/announcements",
       "check": "Season-level announcements: the yearly competitive calendar, MagicCon locations, new event series and format changes. The list gives no dates, so each matching announcement is read once.",
-      "match": "competitive|premier[- ]play|pro[- ]tour|regional|spotlight|world[- ]championship|limited[- ]championship|magiccon|organized[- ]play",
-      "exclude": "arena|mtgo|magic[- ]online"
+      "match": "competitive|premier[- ]play|pro[- ]tour|regional|spotlight|world[- ]championship|limited[- ]championship|magiccon|organized[- ]play|arena[- ](limited[- ])?championship|champions[- ]showcase",
+      "exclude": "arena[- ](direct|open)|qualifier[- ]weekend|play[- ]?ins?\\b"
+    },
+    {
+      "id": "mtgo-premier-play",
+      "name": "Magic Online premier play schedule",
+      "kind": "page",
+      "url": "https://www.mtgo.com/premier-play",
+      "check": "The official schedule of Magic Online's premier events for the current and next MOCS season, typed by hand. We list only each season's Champions Showcase (type mocs, platform mtgo), named \"MOCS: <year> Season <n>\" after the season: an 8-player event whose top two are invited to the World Championship. Its 'Tournament & broadcast dates' are often two separate days, such as 'January 14 & 17, 2027': give those as days. Dates in the season tables leave out the year, and weekdays have been wrong, so trust the date over the weekday. Showcase Challenges, Showcase Qualifiers, Showcase Opens, RC Super Qualifiers and Last Chance events are not events we list. Its links.info is the source key 'mocs' (this page)."
+    },
+    {
+      "id": "arena-qualifiers",
+      "name": "MTG Arena qualifier and Arena Championship dates",
+      "kind": "page",
+      "url": "https://magic.wizards.com/en/news/mtg-arena/qualifier-play-ins-and-qualifier-weekend-information",
+      "check": "Wizards' page for MTG Arena premier play, updated through the year: the dates and formats of each year's Arena Championships (type ac, platform arena), followed by the Qualifier Play-In and Qualifier Weekend schedule that feeds them. We list only the Arena Championships, under names like 'Arena Championship 14', with this page (source key 'arenaQualifiers') as links.info. Play-Ins and Qualifier Weekends are not events we list."
+    },
+    {
+      "id": "arena-news",
+      "name": "MTG Arena news",
+      "kind": "wizards-news",
+      "url": "https://magic.wizards.com/en/news/mtg-arena",
+      "check": "MTG Arena's news: weekly announcements, and articles on Arena Championships and the Arena Limited Championship. Use it for the dates, formats and invitations of those events (types ac and alc, platform arena). The lower-tier events (Qualifier Weekends, Play-Ins, Arena Opens, Arena Direct, Limited Championship Qualifiers) are not events we list.",
+      "match": "arena[- ](limited[- ])?championship|announcements|premier[- ]play",
+      "exclude": "arena[- ]direct|midweek|quick[- ]draft|cube[- ]draft|patch[- ]notes"
     },
     {
       "id": "scg-articles",
