@@ -52,17 +52,17 @@
     }
   },
   "melee": {
-    "2027-rc-bangkok": "2026-12-29",
-    "2027-rc-shanghai": "2026-12-29",
-    "2027-spotlight-lille": "2026-12-29",
+    "2027-rc-bangkok": "2027-01-01",
+    "2027-rc-shanghai": "2027-01-01",
+    "2027-spotlight-lille": "2027-01-01",
     "2027-spotlight-minneapolis": "2026-11-15",
-    "2027-rc-mexico-city": "2026-12-29",
-    "2027-rc-sao-paulo": "2026-12-29",
+    "2027-rc-mexico-city": "2027-01-01",
+    "2027-rc-sao-paulo": "2027-01-01",
     "2027-rc-st-louis": "2026-11-15",
-    "2027-rc-melbourne": "2026-12-29",
+    "2027-rc-melbourne": "2027-01-01",
     "2027-rc-san-diego": "2026-11-22",
-    "2027-rc-vancouver": "2026-12-29",
-    "2027-rc-aichi": "2026-12-29",
+    "2027-rc-vancouver": "2027-01-01",
+    "2027-rc-aichi": "2027-01-01",
     "2027-rc-bilbao": "2026-12-30",
     "2027-rc-taipei": "2026-12-30",
     "2027-pt-nauctis": "2026-12-30",
@@ -90,7 +90,8 @@
       "https://melee.gg/Tournament/View/197995",
       "https://melee.gg/Tournament/View/310364",
       "https://melee.gg/Tournament/View/411894",
-      "https://melee.gg/Tournament/View/408838"
+      "https://melee.gg/Tournament/View/408838",
+      "https://melee.gg/Tournament/View/369841"
     ],
     "2027-rc-sao-paulo": [
       "https://melee.gg/Tournament/View/425324",
@@ -101,7 +102,8 @@
     "2027-rc-melbourne": [
       "https://melee.gg/Tournament/View/241092",
       "https://melee.gg/Tournament/View/44116",
-      "https://melee.gg/Tournament/View/179718"
+      "https://melee.gg/Tournament/View/179718",
+      "https://melee.gg/Tournament/View/341156"
     ],
     "2027-rc-vancouver": [
       "https://melee.gg/Tournament/View/393283",
@@ -250,6 +252,30 @@
         "link": "https://magic.gg/events/pro-tour-marvel-darkhold-destiny"
       },
       "checked": "2026-12-19"
+    },
+    "2tbs67xqHt0TDOaXxyMqJz": {
+      "fields": {
+        "title": "Magic Spotlight: Kamigawa Titanbreach — Montreal, Canada",
+        "type": "Magic Spotlight Series",
+        "dates": "July 24–25 2027",
+        "start": "2027-07-24T10:00-07:00",
+        "end": "2027-07-25T20:00-07:00",
+        "location": "Montreal, Canada",
+        "link": "https://magic.gg/spotlight"
+      },
+      "checked": "2027-01-01"
+    },
+    "4fvyWhMh4riwGfEKg0GiMl": {
+      "fields": {
+        "title": "Magic Spotlight: Kamigawa Titanbreach — Shizuoka, Japan",
+        "type": "Magic Spotlight Series",
+        "dates": "July 24–25 2027",
+        "start": "2027-07-24T10:00-07:00",
+        "end": "2027-07-25T20:00-07:00",
+        "location": "Shizuoka, Japan",
+        "link": "https://magic.gg/spotlight"
+      },
+      "checked": "2027-01-01"
     }
   }
 }
